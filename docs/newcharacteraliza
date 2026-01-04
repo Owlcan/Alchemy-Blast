@@ -1,0 +1,43 @@
+
+What we need: 
+- Character selection screen for Dere and Aliza.
+
+========================================================================
+NEW Character Selection Screen Images:
+========================================================================
+
+"H:\repos\Crafting Tools\assets\images\darklings\dereharacterselect.png" Our standard character. This is her character select image.
+"H:\repos\Crafting Tools\assets\images\darklings\alizacharacterselect.png" Aliza, a new character. This is her character select image. 
+
+========================================================================
+New Images for Aliza:
+========================================================================
+
+
+"H:\repos\Crafting Tools\assets\images\darklings\alizaleft.png" Aliza's left-facing sprite. 
+"H:\repos\Crafting Tools\assets\images\darklings\alizaright.png" Aliza's right-facing sprite.
+"H:\repos\Crafting Tools\assets\images\darklings\alizashot1.png" Aliza's first shot sprite. It is the largest of the 3 shots used by Aliza.
+"H:\repos\Crafting Tools\assets\images\darklings\alizashot2.png" Aliza's second shot sprite, unlike player 1, these sprites alternate in size between extra large and large
+"H:\repos\Crafting Tools\assets\images\darklings\alizashot3.png" Aliza's third shot sprite, it is larger than shot 2, but smaller than shot 3.
+"H:\repos\Crafting Tools\assets\images\darklings\alizagameover.png" Aliza's game over sprite. It is the same as Dere's game over sprite, but with a different color scheme.
+"H:\repos\Crafting Tools\assets\images\darklings\alizashotimpact1.png" Aliza's first shot impact sprite. It is the same as Dere's shot impact sprite, but with a different color scheme.
+"H:\repos\Crafting Tools\assets\images\darklings\alizashotimpact2.png" Aliza's second shot impact sprite. It is the same as Dere's shot impact sprite, but with a different color scheme.
+
+========================================================================
+Aliza's sound files:
+========================================================================
+
+"H:\repos\Crafting Tools\assets\sounds\alizavictory1.wav" This is one of Aliza's victory sounds. It plays whenever she clears a round with full hp.
+"H:\repos\Crafting Tools\assets\sounds\alizagameover2.wav" This is one of Aliza's game over sounds. It plays whenever she is defeated.
+"H:\repos\Crafting Tools\assets\sounds\alizagameover1.wav" This is one of Aliza's game over sounds. It randomly has a chance to play whenever she is defeated instead of the first one..
+"H:\repos\Crafting Tools\assets\sounds\alizahit2.wav" This is one of Aliza's hit sounds. It plays whenever she is hit by an enemy projectile.
+"H:\repos\Crafting Tools\assets\sounds\alizahit1.wav" This is one of Aliza's hit sounds. It plays whenever she is hit by an enemy projectile, it has a chance to play instead of the first one.
+"H:\repos\Crafting Tools\assets\sounds\alizavictory2.wav" This is one of Aliza's victory sounds. It plays whenever she clears a round with lower than full HP.
+
+========================================================================
+Important Notes for Aliza:
+========================================================================
+
+~Aliza uses all of the potion sounds, spellfire sounds, and any sounds she does not have which are required for her to function as a second character.
+~She DOES NOT have an HP state, but she still has 4hp and uses hit sounds to indicate when she has been hit.
+~Her projectiles are meant to be 2-3x larger than Dere's and travel 75% of their speed. 

@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
+    const DEBUG_ENABLED = new URLSearchParams(window.location.search).has('debug');
+
     // Make sure AlchemyBlaster is available before anything else
     if (typeof AlchemyBlaster === 'undefined') {
         console.error('AlchemyBlaster not found, creating interface');
@@ -30,10 +32,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     playerInventory = {};
                 }
             } else {
-                // Initialize with starter ingredients (your existing code)
+                // Fresh load starter set (no dev loadout)
+                // Only: cream, egg, sugar, vanilla, flour, salt
                 playerInventory = {};
-                ingredients.forEach(ingredient => {
-                    playerInventory[ingredient.id] = ingredient.category.includes('legendary') ? 2 : 5;
+
+                const hasIngredientId = (id) =>
+                    typeof ingredients !== 'undefined' && Array.isArray(ingredients)
+                        ? ingredients.some(i => i && i.id === id)
+                        : false;
+
+                const sugarId = hasIngredientId('white-sugar') ? 'white-sugar' : 'sugar';
+                const saltId = hasIngredientId('rock-salt') ? 'rock-salt' : 'salt';
+
+                const starterIds = ['cream', 'egg', sugarId, 'vanilla', 'flour', saltId];
+                starterIds.forEach(id => {
+                    playerInventory[id] = 5;
                 });
                 localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
             }
@@ -76,8 +89,19 @@ document.addEventListener('DOMContentLoaded', function() {
             playerCraftedItems = {};
         }
         
-        // Initialize debug menu after storage is loaded
-        initializeDebugMenu();
+        // Debug menu is intentionally disabled for normal users.
+        // Enable with ?debug=1 in the URL.
+        if (DEBUG_ENABLED) {
+            initializeDebugMenu();
+        }
+    }
+
+    function syncGlobalState() {
+        // Keep a global view for debug/tools that inspect these.
+        window.playerInventory = playerInventory;
+        window.craftedInventory = craftedInventory;
+        window.discoveredRecipes = discoveredRecipes;
+        window.playerCraftedItems = playerCraftedItems;
     }
 
     function initializeDebugMenu() {
@@ -137,6 +161,11 @@ document.addEventListener('DOMContentLoaded', function() {
         d: null,
         e: null
     };
+
+    // Hidden debug unlock gesture: click EMPTY Slot E 5x, then click Craft.
+    let debugUnlockClicksE = 0;
+    let debugUnlockArmed = false;
+    const DEBUG_UNLOCK_CLICKS_REQUIRED = 5;
     
     const brewButton = document.getElementById('brew-btn');
     const ingredientsContainer = document.getElementById('ingredients-container');
@@ -150,6 +179,31 @@ document.addEventListener('DOMContentLoaded', function() {
     const collectButton = document.getElementById('collect-btn');
     const recipeBookButton = document.getElementById('recipe-book-btn');
     const recipeBookModal = document.getElementById('recipe-book-modal');
+    const logbookButton = document.getElementById('logbook-btn');
+    const logbookModal = document.getElementById('logbook-modal');
+    const logbookEntriesEl = document.getElementById('logbook-entries');
+    const logbookClearBtn = document.getElementById('logbook-clear-btn');
+    const logbookRefreshBtn = document.getElementById('logbook-refresh-btn');
+
+    // Dev reset modal elements (hidden gesture)
+    const devResetModal = document.getElementById('dev-reset-modal');
+    const devResetConfirmBtn = document.getElementById('dev-reset-confirm');
+    const devResetCancelBtn = document.getElementById('dev-reset-cancel');
+
+    // Save / Load / Bundle buttons
+    const exportSaveBtn = document.getElementById('export-save-btn');
+    const importSaveBtn = document.getElementById('import-save-btn');
+    const uploadBundleBtn = document.getElementById('upload-bundle-btn');
+
+    // Use-crafted-item modal elements
+    const useCraftedModal = document.getElementById('use-crafted-modal');
+    const useCraftedImg = document.getElementById('use-crafted-image');
+    const useCraftedName = document.getElementById('use-crafted-name');
+    const useCraftedDesc = document.getElementById('use-crafted-description');
+    const useCraftedAvail = document.getElementById('use-crafted-available');
+    const useCraftedAmount = document.getElementById('use-crafted-amount');
+    const useCraftedConfirm = document.getElementById('use-crafted-confirm');
+    const useCraftedCancel = document.getElementById('use-crafted-cancel');
     
     // Initialize sound elements - update paths
     const sounds = {
@@ -160,6 +214,26 @@ document.addEventListener('DOMContentLoaded', function() {
         slot: document.getElementById('slot-sound'),
         slotRemove: document.getElementById('slot-remove-sound')
     };
+
+    function stopLiquidFlowSound({ resetTime = true } = {}) {
+        const sound = sounds.liquidFlow;
+        if (!sound) return;
+        sound.loop = false;
+        sound.pause();
+        if (resetTime) sound.currentTime = 0;
+        // restore default volume for the next play
+        sound.volume = 0.5;
+    }
+
+    function startLiquidFlowSound({ loop = true, volume = 0.5, restart = false } = {}) {
+        const sound = sounds.liquidFlow;
+        if (!sound) return;
+        sound.loop = loop;
+        sound.volume = volume;
+        if (restart) sound.currentTime = 0;
+        if (!sound.paused && loop) return;
+        sound.play().catch(e => console.warn('Sound play failed (liquidFlow):', e));
+    }
     
     // Helper function for safer sound playing
     function playSound(soundId, options = {}) {
@@ -167,6 +241,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!sound) {
             console.warn(`Sound not found: ${soundId}`);
             return;
+        }
+
+        if (typeof options.loop === 'boolean') {
+            sound.loop = options.loop;
         }
         
         sound.currentTime = 0;
@@ -180,6 +258,18 @@ document.addEventListener('DOMContentLoaded', function() {
         return sound.play().catch(e => {
             console.warn(`Sound play failed (${soundId}):`, e);
         });
+    }
+
+    // Random header tagline on start
+    const taglineEl = document.getElementById('tagline');
+    if (taglineEl) {
+        const taglines = [
+            "Kiki Calls It 'Slappy Pots!'",
+            'Dere Says, "Don\'t Drink EVERY Potion,"',
+            'Liquid pain does, INDEED, cause pain upon consumption.',
+            'CAUTION: Diapers On For Safety After This Point!!!'
+        ];
+        taglineEl.textContent = taglines[Math.floor(Math.random() * taglines.length)];
     }
     
     // Replace the existing playSlotSound function
@@ -205,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize the player's inventory
     initializeInventory();
+    syncGlobalState();
     
     // Load ingredients into the drawer
     loadIngredients('all');
@@ -214,9 +305,269 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Track if last recipe was successful
     let lastRecipeSuccess = false;
+
+    // Tracks the most recent brewed recipe so Collect can be reliable.
+    let pendingCraft = null;
+
+    // Hidden Dev Reset: click empty slots in sequence E E A A B, then press Craft.
+    const DEV_RESET_SEQUENCE = 'EEAAB';
+    let devResetBuffer = '';
+    let devResetArmed = false;
+
+    function armDevResetIfMatched() {
+        if (devResetBuffer.length > DEV_RESET_SEQUENCE.length) {
+            devResetBuffer = devResetBuffer.slice(-DEV_RESET_SEQUENCE.length);
+        }
+        devResetArmed = devResetBuffer === DEV_RESET_SEQUENCE;
+    }
+
+    function resetDevResetGesture() {
+        devResetBuffer = '';
+        devResetArmed = false;
+    }
+
+    function performDevReset() {
+        // Core crafting/save keys
+        const keysToClear = [
+            'playerInventory',
+            'craftedInventory',
+            'playerCraftedItems',
+            'discoveredRecipes',
+            'alchemyLogbookEntries',
+            'recipeFirstProducedAt'
+        ];
+
+        keysToClear.forEach(k => {
+            try { localStorage.removeItem(k); } catch (_) {}
+        });
+
+        resetDevResetGesture();
+        location.reload();
+    }
+
+    function openDevResetModal() {
+        if (!devResetModal) return;
+        devResetModal.style.display = 'block';
+    }
+
+    function closeDevResetModal() {
+        if (!devResetModal) return;
+        devResetModal.style.display = 'none';
+        resetDevResetGesture();
+    }
+
+    if (devResetConfirmBtn) {
+        devResetConfirmBtn.addEventListener('click', function() {
+            performDevReset();
+        });
+    }
+    if (devResetCancelBtn) {
+        devResetCancelBtn.addEventListener('click', function() {
+            closeDevResetModal();
+        });
+    }
+    if (devResetModal) {
+        const closeBtn = devResetModal.querySelector('.close');
+        if (closeBtn) closeBtn.addEventListener('click', closeDevResetModal);
+        window.addEventListener('click', function(event) {
+            if (event.target === devResetModal) closeDevResetModal();
+        });
+    }
     
     // Event Listeners
     brewButton.addEventListener('click', brewPotion);
+
+    function safeParseJson(text, fallback) {
+        try {
+            const parsed = JSON.parse(text);
+            return parsed ?? fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function downloadJson(filename, obj) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function readJsonFileFromPicker({ accept = 'application/json' } = {}) {
+        return new Promise((resolve, reject) => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = accept;
+            input.style.display = 'none';
+            document.body.appendChild(input);
+
+            input.addEventListener('change', async () => {
+                const file = input.files && input.files[0];
+                input.remove();
+                if (!file) return resolve(null);
+                try {
+                    const text = await file.text();
+                    resolve(text);
+                } catch (e) {
+                    reject(e);
+                }
+            }, { once: true });
+
+            input.click();
+        });
+    }
+
+    function buildSavePayload() {
+        // Logbook internals (detailed)
+        const logEntries = (window.Logbook && typeof window.Logbook.getEntries === 'function')
+            ? window.Logbook.getEntries()
+            : safeParseJson(localStorage.getItem('alchemyLogbookEntries') || '[]', []);
+        const recipeFirstProducedAt = safeParseJson(localStorage.getItem('recipeFirstProducedAt') || '{}', {});
+
+        // Core save
+        const payload = {
+            type: 'crafting-tools-save',
+            version: 1,
+            createdAt: new Date().toISOString(),
+            data: {
+                playerInventory: playerInventory || {},
+                craftedInventory: craftedInventory || {},
+                playerCraftedItems: playerCraftedItems || {},
+                discoveredRecipes: discoveredRecipes || {}
+            },
+            logbook: {
+                entries: Array.isArray(logEntries) ? logEntries : [],
+                recipeFirstProducedAt: recipeFirstProducedAt || {}
+            }
+        };
+
+        return payload;
+    }
+
+    function applySavePayload(payload) {
+        if (!payload || payload.type !== 'crafting-tools-save') {
+            throw new Error('Not a crafting-tools-save JSON');
+        }
+
+        const data = payload.data || {};
+        const nextInv = data.playerInventory && typeof data.playerInventory === 'object' ? data.playerInventory : {};
+        const nextCrafted = data.craftedInventory && typeof data.craftedInventory === 'object' ? data.craftedInventory : {};
+        const nextPlayerCrafted = data.playerCraftedItems && typeof data.playerCraftedItems === 'object' ? data.playerCraftedItems : {};
+        const nextDiscovered = data.discoveredRecipes && typeof data.discoveredRecipes === 'object' ? data.discoveredRecipes : {};
+
+        localStorage.setItem('playerInventory', JSON.stringify(nextInv));
+        localStorage.setItem('craftedInventory', JSON.stringify(nextCrafted));
+        localStorage.setItem('playerCraftedItems', JSON.stringify(nextPlayerCrafted));
+        localStorage.setItem('discoveredRecipes', JSON.stringify(nextDiscovered));
+
+        if (payload.logbook) {
+            const entries = Array.isArray(payload.logbook.entries) ? payload.logbook.entries : [];
+            const firstProduced = payload.logbook.recipeFirstProducedAt && typeof payload.logbook.recipeFirstProducedAt === 'object'
+                ? payload.logbook.recipeFirstProducedAt
+                : {};
+            localStorage.setItem('alchemyLogbookEntries', JSON.stringify(entries));
+            localStorage.setItem('recipeFirstProducedAt', JSON.stringify(firstProduced));
+        }
+
+        // Hard refresh ensures every subsystem reads the new storage state.
+        location.reload();
+    }
+
+    function applyBundlePayload(payload) {
+        if (!payload || payload.type !== 'crafting-tools-bundle' || !Array.isArray(payload.items)) {
+            throw new Error('Not a crafting-tools-bundle JSON');
+        }
+
+        const recipesList = (typeof recipes !== 'undefined' && Array.isArray(recipes))
+            ? recipes
+            : (Array.isArray(window.recipes) ? window.recipes : []);
+
+        const recipeIdSet = new Set((Array.isArray(recipesList) ? recipesList : []).map(r => r && r.id).filter(Boolean));
+        const granted = [];
+
+        payload.items.forEach(it => {
+            if (!it || !it.id) return;
+            const id = String(it.id);
+            const amount = Math.floor(Number(it.amount));
+            if (!Number.isFinite(amount) || amount <= 0) return;
+
+            // Always grant into playerInventory so the player "has" the item.
+            playerInventory[id] = (playerInventory[id] || 0) + amount;
+
+            // If it's a crafted item (recipe id), also grant into crafted drawers.
+            if (recipeIdSet.has(id)) {
+                craftedInventory[id] = (craftedInventory[id] || 0) + amount;
+                playerCraftedItems[id] = (playerCraftedItems[id] || 0) + amount;
+            }
+
+            granted.push({ id, amount });
+        });
+
+        localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
+        localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
+        localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
+
+        try {
+            if (window.Logbook && typeof window.Logbook.addEntry === 'function' && granted.length) {
+                window.Logbook.addEntry({
+                    type: 'bundle',
+                    title: `Bundle applied · ${granted.length} item(s)`,
+                    data: { items: granted, bundleCreatedAt: payload.createdAt || null }
+                });
+            }
+        } catch (e) {
+            console.warn('Failed to log bundle application', e);
+        }
+
+        // Refresh UI
+        updateCraftedItemsDisplay();
+        const activeCategory = document.querySelector('.category-btn.active')?.dataset?.category || 'all';
+        loadIngredients(activeCategory);
+        checkBrewButton();
+    }
+
+    async function exportSaveToJson() {
+        const payload = buildSavePayload();
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        downloadJson(`crafting-tools-save-${stamp}.json`, payload);
+    }
+
+    async function loadSaveFromJson() {
+        const text = await readJsonFileFromPicker();
+        if (!text) return;
+        const parsed = safeParseJson(text, null);
+        if (!parsed) {
+            alert('Invalid JSON file.');
+            return;
+        }
+        if (!confirm('Load this save file? This will overwrite your current save + logbook.')) return;
+        applySavePayload(parsed);
+    }
+
+    async function uploadBundleFromJson() {
+        const text = await readJsonFileFromPicker();
+        if (!text) return;
+        const parsed = safeParseJson(text, null);
+        if (!parsed) {
+            alert('Invalid JSON file.');
+            return;
+        }
+        if (!confirm('Apply this bundle to your current save?')) return;
+        try {
+            applyBundlePayload(parsed);
+        } catch (e) {
+            alert(`Failed to apply bundle: ${e && e.message ? e.message : e}`);
+        }
+    }
+
+    if (exportSaveBtn) exportSaveBtn.addEventListener('click', exportSaveToJson);
+    if (importSaveBtn) importSaveBtn.addEventListener('click', loadSaveFromJson);
+    if (uploadBundleBtn) uploadBundleBtn.addEventListener('click', uploadBundleFromJson);
     
     // Update category buttons to match the ingredient categories
     const categories = [
@@ -283,6 +634,12 @@ document.addEventListener('DOMContentLoaded', function() {
             compendiumModal.style.display = 'none';
             resultModal.style.display = 'none';
             recipeBookModal.style.display = 'none';
+            if (logbookModal) logbookModal.style.display = 'none';
+
+            // If the result modal was closed via X, ensure the craft circle clears too.
+            if (resultModal && resultModal.style.display === 'none') {
+                clearResultChamberOnly();
+            }
         });
     });
     
@@ -293,35 +650,161 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (event.target === resultModal) {
             resultModal.style.display = 'none';
+            clearResultChamberOnly();
         }
         if (event.target === recipeBookModal) {
             recipeBookModal.style.display = 'none';
         }
+        if (logbookModal && event.target === logbookModal) {
+            logbookModal.style.display = 'none';
+        }
     });
+
+    function clearResultChamberOnly() {
+        const resultChamber = document.getElementById('result-chamber');
+        if (resultChamber) {
+            resultChamber.innerHTML = '';
+            resultChamber.classList.remove('glow');
+            resultChamber.classList.remove('discovered');
+            resultChamber.title = '';
+            resultChamber.style.backgroundColor = '';
+            resultChamber.style.boxShadow = '';
+        }
+
+        const resultImg = document.getElementById('result-image');
+        if (resultImg) {
+            resultImg.onerror = null;
+            resultImg.src = '';
+        }
+
+        const countElement = document.getElementById('crafted-count');
+        if (countElement) {
+            countElement.textContent = '';
+            countElement.style.display = 'none';
+        }
+    }
+
+    function renderLogbook() {
+        if (!logbookEntriesEl) return;
+        if (!window.Logbook) {
+            logbookEntriesEl.innerHTML = '<div style="opacity:0.85;">Logbook module not loaded.</div>';
+            return;
+        }
+
+        const entries = window.Logbook.getEntries();
+        if (!entries || entries.length === 0) {
+            logbookEntriesEl.innerHTML = '<div style="opacity:0.85;">No log entries yet.</div>';
+            return;
+        }
+
+        const rows = entries.map(e => {
+            const when = window.Logbook.formatLocal(e.ts);
+            const title = e.title ? String(e.title) : '';
+            const type = e.type ? String(e.type) : 'note';
+            let details = '';
+
+            if (e.data && e.type === 'expedition' && Array.isArray(e.data.rewards)) {
+                const rewardText = e.data.rewards
+                    .map(r => `${r.id}${r.amount > 1 ? ` x${r.amount}` : ''}`)
+                    .join(', ');
+                details = rewardText ? `<div class="logbook-details">${rewardText}</div>` : '';
+            }
+
+            return `
+                <div class="logbook-entry">
+                    <div class="logbook-meta">
+                        <div class="logbook-when">${when}</div>
+                        <div class="logbook-type">${type}</div>
+                    </div>
+                    <div class="logbook-body">
+                        <div class="logbook-title">${title}</div>
+                        ${details}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        logbookEntriesEl.innerHTML = rows;
+    }
+
+    if (logbookButton && logbookModal && logbookModal.dataset.logbookWired !== '1') {
+        logbookButton.addEventListener('click', function () {
+            logbookModal.style.display = 'block';
+            renderLogbook();
+        });
+    }
+
+    if (logbookRefreshBtn) {
+        logbookRefreshBtn.addEventListener('click', renderLogbook);
+    }
+
+    if (logbookClearBtn) {
+        logbookClearBtn.addEventListener('click', function () {
+            if (!window.Logbook) return;
+            if (!confirm('Clear all logbook entries?')) return;
+            window.Logbook.clear();
+            renderLogbook();
+        });
+    }
     
     // Collect button in result modal
     collectButton.addEventListener('click', function() {
-        const resultName = document.getElementById('result-name').textContent;
+        const resultName = document.getElementById('result-name')?.textContent || '';
+        const modalRecipeId = resultModal && resultModal.dataset ? (resultModal.dataset.recipeId || '') : '';
+        const amountToCollect = Math.max(1, parseInt(resultModal?.dataset?.collectAmount || '1', 10) || 1);
         
         try {
-            // Find the matching recipe by result name
-            const recipe = recipes.find(r => r.result.name === resultName);
+            // Prefer recipeId stored on the modal (name-based lookups are fragile)
+            const recipe = modalRecipeId
+                ? recipes.find(r => r && r.id === modalRecipeId)
+                : recipes.find(r => r && r.result && r.result.name === resultName);
             if (recipe) {
                 // Add to player inventory
-                playerInventory[recipe.id] = (playerInventory[recipe.id] || 0) + 1;
+                playerInventory[recipe.id] = (playerInventory[recipe.id] || 0) + amountToCollect;
                 
                 // Also track in crafted inventory to ensure it shows in the crafted items drawer
-                craftedInventory[recipe.id] = (craftedInventory[recipe.id] || 0) + 1;
+                craftedInventory[recipe.id] = (craftedInventory[recipe.id] || 0) + amountToCollect;
                 
                 // Track in playerCraftedItems for count display
-                playerCraftedItems[recipe.id] = (playerCraftedItems[recipe.id] || 0) + 1;
+                playerCraftedItems[recipe.id] = (playerCraftedItems[recipe.id] || 0) + amountToCollect;
+
+                // Log first time this recipe was produced (or backfill if the log was cleared).
+                if (window.Logbook && typeof window.Logbook.markRecipeFirstProduced === 'function') {
+                    window.Logbook.markRecipeFirstProduced({
+                        recipeId: recipe.id,
+                        recipeName: recipe.result && recipe.result.name ? recipe.result.name : recipe.id
+                    });
+                }
+
+                // Log every craft (not just first-time)
+                if (window.Logbook && typeof window.Logbook.addEntry === 'function') {
+                    let usedIngredientIds = null;
+                    try {
+                        const raw = resultModal?.dataset?.usedIngredients || '[]';
+                        const parsed = JSON.parse(raw);
+                        usedIngredientIds = Array.isArray(parsed) ? parsed : null;
+                    } catch {
+                        usedIngredientIds = null;
+                    }
+
+                    window.Logbook.addEntry({
+                        type: 'craft',
+                        title: `Crafted: ${recipe.result && recipe.result.name ? recipe.result.name : recipe.id}${amountToCollect > 1 ? ` x${amountToCollect}` : ''}`,
+                        data: {
+                            recipeId: recipe.id,
+                            recipeName: recipe.result && recipe.result.name ? recipe.result.name : recipe.id,
+                            amount: amountToCollect,
+                            usedIngredientIds
+                        }
+                    });
+                }
                 
                 // Save all inventory changes
                 localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
                 localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
                 localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
                 
-                console.log(`Added ${recipe.result.name} (${recipe.id}) to inventory and crafted items`);
+                console.log(`Added ${recipe.result.name} (${recipe.id}) x${amountToCollect} to inventory and crafted items`);
                 
                 // Update the crafted items display
                 updateCraftedItemsDisplay();
@@ -405,7 +888,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             img.src = altImagePath;
                         } else {
                             // Use a placeholder
-                            img.src = 'assets/images/placeholder.png';
+                            img.src = 'assets/images/placeholder.webp';
                         }
                     };
                     
@@ -436,7 +919,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Initialize crafted items display
-    updateCraftedItems();
+    updateCraftedItemsDisplay();
     
     // Event Listeners for Recipe Book
     recipeBookButton.addEventListener('click', function() {
@@ -456,6 +939,34 @@ document.addEventListener('DOMContentLoaded', function() {
         slot.addEventListener('drop', drop);
         slot.addEventListener('dragenter', dragEnter);
         slot.addEventListener('dragleave', dragLeave);
+
+        // Hidden debug unlock click tracking (Slot E only, and only when empty)
+        slot.addEventListener('click', function() {
+            const position = this.dataset.position;
+            const hasInState = !!slotContents[position];
+            const hasInDom = this.querySelector('img') || this.children.length > 0 || this.innerHTML.trim() !== '';
+            const isEmpty = !hasInState && !hasInDom;
+
+            // Dev reset gesture only tracks empty-slot clicks.
+            if (isEmpty) {
+                devResetBuffer += String(position).toUpperCase();
+                armDevResetIfMatched();
+            } else {
+                resetDevResetGesture();
+            }
+
+            if (position !== 'e') return;
+            if (!isEmpty) {
+                debugUnlockClicksE = 0;
+                debugUnlockArmed = false;
+                return;
+            }
+
+            debugUnlockClicksE += 1;
+            if (debugUnlockClicksE >= DEBUG_UNLOCK_CLICKS_REQUIRED) {
+                debugUnlockArmed = true;
+            }
+        });
         
         // Add right-click handler for removal
         slot.addEventListener('contextmenu', function(e) {
@@ -732,6 +1243,20 @@ document.addEventListener('DOMContentLoaded', function() {
         updateChannel('channel-b-c', slotContents.b, slotContents.c);
         updateChannel('channel-c-d', slotContents.c, slotContents.d);
         updateChannel('channel-d-e', slotContents.d, slotContents.e);
+
+        // Keep liquid flow loop in sync with actual connectivity.
+        // This avoids the sound getting stuck if channel fills fade out asynchronously.
+        const hasAnyConnection = !!(
+            (slotContents.a && slotContents.b) ||
+            (slotContents.b && slotContents.c) ||
+            (slotContents.c && slotContents.d) ||
+            (slotContents.d && slotContents.e)
+        );
+        if (hasAnyConnection) {
+            startLiquidFlowSound({ loop: true, volume: 0.5, restart: false });
+        } else {
+            stopLiquidFlowSound({ resetTime: true });
+        }
         
         // Add exotic effects when slot E is filled
         const slotsContainer = document.querySelector('.slots-container');
@@ -755,10 +1280,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const existingFill = channel.querySelector('div');
         const hasRequirements = startIngredient && endIngredient;
-        
-        // Check if this is the first connected channel
-        const isFirstChannel = channelId === 'channel-a-b';
-        const anyChannelFilled = document.querySelector('.channel div.filled');
 
         // If no ingredients or missing connection, clear the channel
         if (!hasRequirements) {
@@ -769,15 +1290,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 setTimeout(() => {
                     channel.innerHTML = '';
                 }, 300);
-                
-                // If this was the last filled channel, stop the sound
-                if (!document.querySelector('.channel div.filled')) {
-                    if (sounds.liquidFlow) {
-                        sounds.liquidFlow.loop = false;
-                        sounds.liquidFlow.pause();
-                        sounds.liquidFlow.currentTime = 0;
-                    }
-                }
             }
             return;
         }
@@ -804,15 +1316,47 @@ document.addEventListener('DOMContentLoaded', function() {
             fillDiv.classList.add('filled');
         });
 
-        // Play/manage liquid flow sound
-        if (!anyChannelFilled) {
-            if (sounds.liquidFlow) {
-                sounds.liquidFlow.loop = true;
-                sounds.liquidFlow.volume = 0.5;
-                sounds.liquidFlow.currentTime = 0;
-                sounds.liquidFlow.play().catch(console.error);
-            }
+        // Sound is managed centrally in updateChannels().
+    }
+
+    function getNextOpenSlotPositionForIngredient(ingredient) {
+        if (!ingredient) return null;
+        const positions = ['a', 'b', 'c', 'd', 'e'];
+        for (const pos of positions) {
+            if (slotContents[pos]) continue;
+            if (pos === 'e' && !String(ingredient.category || '').includes('legendary')) continue;
+            return pos;
         }
+        return null;
+    }
+
+    function quickAddIngredientToNextOpenSlot(ingredientId) {
+        const ingredient = getIngredientById(ingredientId);
+        if (!ingredient) return false;
+
+        if (!playerInventory[ingredientId] || playerInventory[ingredientId] <= 0) {
+            return false;
+        }
+
+        const position = getNextOpenSlotPositionForIngredient(ingredient);
+        if (!position) return false;
+
+        const slotEl = document.querySelector(`#slot-${position}`);
+        if (!slotEl) return false;
+
+        playerInventory[ingredientId]--;
+        playSlotSound(false);
+
+        slotContents[position] = ingredient;
+        updateSlot(slotEl, ingredient);
+
+        const activeCategory = document.querySelector('.category-btn.active')?.dataset?.category || 'all';
+        loadIngredients(activeCategory);
+        updateChannels();
+        checkBrewButton();
+        checkForDiscoveredRecipe();
+
+        return true;
     }
     
     // Helper function to convert color to hue rotation
@@ -862,11 +1406,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // Toggle button state based on whether there are ingredients
             if (hasIngredients) {
                 brewBtn.classList.remove('disabled');
-                brewBtn.src = "assets/images/button1a.png"; // Active state with higher resolution
+                brewBtn.src = "assets/images/button1a.webp"; // Active state with higher resolution
                 brewBtn.style.cursor = "pointer";
             } else {
                 brewBtn.classList.add('disabled');
-                brewBtn.src = "assets/images/button.png"; // Inactive state
+                brewBtn.src = "assets/images/button.webp"; // Inactive state
                 brewBtn.style.cursor = "not-allowed";
             }
         }
@@ -874,6 +1418,28 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Brew the potion when button is clicked (now called "Craft")
     function brewPotion() {
+        // Secret debug unlock: click empty Slot E 5 times, then press Craft.
+        // This consumes the Craft click and avoids triggering a failed brew alert.
+        if (debugUnlockArmed && debugUnlockClicksE >= DEBUG_UNLOCK_CLICKS_REQUIRED) {
+            debugUnlockArmed = false;
+            debugUnlockClicksE = 0;
+
+            try {
+                window.dispatchEvent(new CustomEvent('craftingtools:debug-unlock'));
+            } catch (_) {
+                const evt = document.createEvent('Event');
+                evt.initEvent('craftingtools:debug-unlock', true, true);
+                window.dispatchEvent(evt);
+            }
+            return;
+        }
+
+        // Hidden Dev Reset: EEAAB then Craft (shows confirmation)
+        if (devResetArmed) {
+            openDevResetModal();
+            return;
+        }
+
         console.group('Brewing Process');
         console.log('Current slot contents:', slotContents);
         
@@ -885,6 +1451,16 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Starting brewing animation for:', recipe.id);
             // Store success state for later
             lastRecipeSuccess = true;
+
+            // Snapshot the actual ingredients used before we clear the station.
+            const usedIngredientIds = Object.values(slotContents)
+                .filter(v => v && v.id)
+                .map(v => v.id);
+            pendingCraft = {
+                recipeId: recipe.id,
+                recipeName: recipe.result && recipe.result.name ? recipe.result.name : recipe.id,
+                usedIngredientIds
+            };
             
             // Mark recipe as discovered immediately
             if (!discoveredRecipes[recipe.id]) {
@@ -914,7 +1490,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Animate the brewing process
             animateBrewingProcess().then(() => {
                 // Show result after animation completes
-                displayResult(recipe.result);
+                displayResult(recipe);
                 
                 // Play success sound only once here
                 if (recipe.id === 'turbonado-sugar' || recipe.id === 'azure-ice-cream') {
@@ -945,7 +1521,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function animateBrewingProcess() {
         return new Promise(resolve => {
             // Play liquid flow sound
-            playSound('liquidFlow', { volume: 0.5 });
+            startLiquidFlowSound({ loop: true, volume: 0.5, restart: true });
             
             // Disable brew button during animation
             brewButton.disabled = true;
@@ -991,10 +1567,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     sounds.liquidFlow.volume = Math.max(0, sounds.liquidFlow.volume - 0.1);
                 } else {
                     clearInterval(fadeInterval);
-                    if (sounds.liquidFlow) {
-                        sounds.liquidFlow.pause();
-                        sounds.liquidFlow.volume = 0.5;
-                    }
+                    stopLiquidFlowSound({ resetTime: true });
                 }
             }, 200);
         });
@@ -1049,14 +1622,55 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Display the result of successful brewing
-    function displayResult(result) {
+    function normalizeImagePath(path) {
+        const raw = (path || '').toString();
+        if (!raw) return '';
+
+        // Portable build support: resolve known asset paths to embedded data URIs.
+        // We attempt a few normalized keys to handle case differences and URL-encoding.
+        const map = window.__PORTABLE_ASSET_URLS;
+        if (map && typeof map === 'object') {
+            const candidates = [];
+            const forward = raw.replaceAll('\\', '/');
+            candidates.push(forward);
+            candidates.push(forward.replaceAll('%20', ' '));
+            candidates.push(forward.toLowerCase());
+            candidates.push(forward.replaceAll('%20', ' ').toLowerCase());
+            for (const k of candidates) {
+                if (map[k]) return map[k];
+            }
+        }
+
+        if (raw.includes(':\\') || raw.includes('://')) return raw;
+        if (raw.includes('assets/images/')) return raw;
+        return 'assets/images/' + raw;
+    }
+
+    function displayResult(recipeOrResult) {
+        const recipe = (recipeOrResult && recipeOrResult.result) ? recipeOrResult : null;
+        const result = recipe ? recipe.result : recipeOrResult;
+        if (!result) return;
+
         // Set the result image in the chamber
         const resultChamber = document.getElementById('result-chamber');
         resultChamber.innerHTML = '';
+
+        // Persist which recipe this modal represents (avoid name-based lookups)
+        if (resultModal) {
+            const recipeId = recipe && recipe.id ? recipe.id : '';
+            if (recipeId) resultModal.dataset.recipeId = recipeId;
+            resultModal.dataset.collectAmount = '1';
+            try {
+                const used = pendingCraft && pendingCraft.recipeId === recipeId ? pendingCraft.usedIngredientIds : [];
+                resultModal.dataset.usedIngredients = JSON.stringify(Array.isArray(used) ? used : []);
+            } catch {
+                resultModal.dataset.usedIngredients = '[]';
+            }
+        }
         
         const img = document.createElement('img');
-        const isVanillaIceCream = result.image.includes('VanillaIceCream');
-        img.src = isVanillaIceCream ? result.image.replace('VanillaIceCream', 'VanillaIceCreamSMALL') : result.image;
+        img.className = 'result-chamber-image';
+        img.src = normalizeImagePath(result.image);
         img.alt = result.name;
         img.onerror = function() {
             console.error(`Failed to load result image: ${img.src}`);
@@ -1068,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Fill in the result modal
         const resultImg = document.getElementById('result-image');
-        resultImg.src = result.image.includes(':\\') ? result.image : result.image;
+        resultImg.src = normalizeImagePath(result.image);
         resultImg.onerror = function() {
             console.error(`Failed to load modal result image: ${resultImg.src}`);
             this.onerror = null;
@@ -1082,8 +1696,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Show crafted item count if we've made this before
         const countElement = document.getElementById('crafted-count');
         if (countElement) {
-            const recipe = Object.values(recipes).find(r => r.result.name === result.name);
-            const count = recipe && playerCraftedItems && playerCraftedItems[recipe.id] ? playerCraftedItems[recipe.id] : 1;
+            const recipeId = recipe && recipe.id ? recipe.id : (Object.values(recipes).find(r => r && r.result && r.result.name === result.name)?.id || null);
+            const count = recipeId && playerCraftedItems && playerCraftedItems[recipeId] ? playerCraftedItems[recipeId] : 0;
             countElement.textContent = `You have crafted this ${count} time${count !== 1 ? 's' : ''}.`;
             countElement.style.display = 'block';
         }
@@ -1122,11 +1736,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // Clear result chamber
-        const resultChamber = document.getElementById('result-chamber');
-        resultChamber.innerHTML = '';
-        resultChamber.classList.remove('glow');
-        resultChamber.classList.remove('discovered');
-        resultChamber.title = '';
+        clearResultChamberOnly();
         
         // Disable brew button
         brewButton.disabled = true;
@@ -1138,11 +1748,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // Stop any playing sounds
-        if (sounds.liquidFlow) {
-            sounds.liquidFlow.loop = false;
-            sounds.liquidFlow.pause();
-            sounds.liquidFlow.currentTime = 0;
-        }
+        stopLiquidFlowSound({ resetTime: true });
         
         // Reload ingredients drawer
         const activeCategory = document.querySelector('.category-btn.active').dataset.category;
@@ -1602,6 +2208,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Create element
                 const itemElement = document.createElement('div');
                 itemElement.className = 'crafted-item';
+                itemElement.dataset.id = recipe.id;
                 
                 // Add appropriate classes based on category
                 if (recipe.result.category) {
@@ -1625,14 +2232,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Add the image
                 const img = document.createElement('img');
-                const imagePath = recipe.result.image;
+                const imagePath = (recipe.result && (recipe.result.craftedImage || recipe.result.image)) ? (recipe.result.craftedImage || recipe.result.image) : '';
                 
                 // Handle Lovely Vanilla Ice Cream specially if needed
                 if (recipe.id === 'lovely-vanilla-ice-cream') {
                     console.log('Adding Lovely Vanilla Ice Cream to crafted items');
                 }
                 
-                img.src = imagePath;
+                img.src = normalizeImagePath(imagePath);
                 img.alt = recipe.result.name;
                 img.title = recipe.result.name;
                 
@@ -1645,7 +2252,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (!img.src.includes('assets/images/')) {
                         img.src = 'assets/images/' + imagePath;
                     } else {
-                        this.src = 'assets/images/placeholder.png';
+                        this.src = 'assets/images/placeholder.webp';
                     }
                 };
                 
@@ -1658,6 +2265,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 itemElement.appendChild(countBadge);
                 
                 container.appendChild(itemElement);
+                // Left-click to open Use modal
+                itemElement.addEventListener('click', () => openUseCraftedItemModal(recipe.id));
             }
         });
         
@@ -1672,6 +2281,120 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         console.log(`Displayed ${craftedCount} crafted items`);
+    }
+
+    function getCraftedAvailableCount(recipeId) {
+        const a = (playerInventory && typeof playerInventory[recipeId] === 'number') ? playerInventory[recipeId] : 0;
+        const b = (craftedInventory && typeof craftedInventory[recipeId] === 'number') ? craftedInventory[recipeId] : 0;
+        return (a + b) | 0;
+    }
+
+    function openUseCraftedItemModal(recipeId) {
+        const recipe = recipes.find(r => r && r.id === recipeId);
+        if (!recipe) return;
+
+        const available = getCraftedAvailableCount(recipeId);
+        if (available <= 0) {
+            alert('You have none of this item to use.');
+            return;
+        }
+
+        // Populate modal
+        useCraftedModal.dataset.recipeId = recipeId;
+        useCraftedImg.src = normalizeImagePath(recipe.result.image || 'assets/images/placeholder.webp');
+        useCraftedImg.onerror = function () {
+            this.onerror = null;
+            this.src = 'assets/images/placeholder.webp';
+        };
+        useCraftedName.textContent = recipe.result.name || recipe.id;
+        useCraftedDesc.textContent = recipe.result.description || '';
+        useCraftedAvail.textContent = String(available);
+        useCraftedAmount.min = '1';
+        useCraftedAmount.value = '1';
+        useCraftedAmount.max = String(available);
+
+        if (useCraftedModal) useCraftedModal.style.display = 'block';
+    }
+
+    function closeUseCraftedItemModal() {
+        if (useCraftedModal) useCraftedModal.style.display = 'none';
+    }
+
+    function useCraftedItemConfirmAction() {
+        if (!useCraftedModal) return;
+        const recipeId = useCraftedModal.dataset.recipeId;
+        if (!recipeId) return;
+
+        const available = getCraftedAvailableCount(recipeId);
+        let qty = Math.floor(Number(useCraftedAmount.value));
+        if (!Number.isFinite(qty) || qty <= 0) {
+            alert('Enter a valid amount.');
+            return;
+        }
+        if (qty > available) qty = available;
+
+        // Consume from craftedInventory first, then playerInventory
+        let remaining = qty;
+        const craftedHave = (craftedInventory && craftedInventory[recipeId]) ? craftedInventory[recipeId] : 0;
+        const takeFromCrafted = Math.min(remaining, craftedHave);
+        if (takeFromCrafted > 0) {
+            craftedInventory[recipeId] = craftedHave - takeFromCrafted;
+            if (craftedInventory[recipeId] <= 0) delete craftedInventory[recipeId];
+            remaining -= takeFromCrafted;
+        }
+
+        if (remaining > 0) {
+            const invHave = (playerInventory && playerInventory[recipeId]) ? playerInventory[recipeId] : 0;
+            const takeFromInv = Math.min(remaining, invHave);
+            if (takeFromInv > 0) {
+                playerInventory[recipeId] = invHave - takeFromInv;
+                if (playerInventory[recipeId] <= 0) delete playerInventory[recipeId];
+                remaining -= takeFromInv;
+            }
+        }
+
+        // Adjust playerCraftedItems count for display consistency
+        if (qty > 0 && playerCraftedItems) {
+            const have = playerCraftedItems[recipeId] || 0;
+            playerCraftedItems[recipeId] = Math.max(0, have - qty);
+            if (playerCraftedItems[recipeId] === 0) delete playerCraftedItems[recipeId];
+        }
+
+        // Persist
+        localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
+        localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
+        localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
+
+        // Log usage to Logbook
+        try {
+            if (window.Logbook && typeof window.Logbook.addEntry === 'function') {
+                const recipe = recipes.find(r => r && r.id === recipeId);
+                window.Logbook.addEntry({
+                    type: 'use',
+                    title: `Used ${recipe && recipe.result ? (recipe.result.name || recipeId) : recipeId} x${qty}`,
+                    data: { recipeId, amount: qty }
+                });
+            }
+        } catch (e) {
+            console.warn('Failed to log item usage', e);
+        }
+
+        // Refresh UI
+        closeUseCraftedItemModal();
+        updateCraftedItemsDisplay();
+        const activeCategory = document.querySelector('.category-btn.active')?.dataset?.category || 'all';
+        loadIngredients(activeCategory);
+    }
+
+    // Wire Use modal controls
+    if (useCraftedCancel) useCraftedCancel.addEventListener('click', closeUseCraftedItemModal);
+    if (useCraftedConfirm) useCraftedConfirm.addEventListener('click', useCraftedItemConfirmAction);
+    if (useCraftedModal) {
+        const closer = useCraftedModal.querySelector('.close');
+        if (closer) closer.addEventListener('click', closeUseCraftedItemModal);
+        useCraftedModal.addEventListener('click', (evt) => {
+            if (evt.target === useCraftedModal) closeUseCraftedItemModal();
+        });
     }
 
     // Add the tooltip container to the DOM
@@ -1746,7 +2469,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!img.src.includes('assets/images/')) {
                 img.src = 'assets/images/' + item.image;
             } else {
-                this.src = 'assets/images/placeholder.png';
+                this.src = 'assets/images/placeholder.webp';
             }
         };
         
@@ -1963,13 +2686,24 @@ document.addEventListener('DOMContentLoaded', function() {
     function addTooltipListeners() {
         // For ingredients in the drawer
         document.querySelectorAll('.ingredient-item').forEach(item => {
-            item.addEventListener('contextmenu', function(e) {
+            // Right click = quick add; Shift+Right click = tooltip.
+            item.oncontextmenu = function(e) {
+                e.preventDefault();
                 const ingredientId = this.dataset.id;
-                const ingredient = getIngredientById(ingredientId);
-                if (ingredient) {
-                    showItemTooltip(ingredient, e);
+                if (!ingredientId) return;
+
+                if (e.shiftKey) {
+                    const ingredient = getIngredientById(ingredientId);
+                    if (ingredient) showItemTooltip(ingredient, e);
+                    return;
                 }
-            });
+
+                const placed = quickAddIngredientToNextOpenSlot(ingredientId);
+                if (!placed) {
+                    const ingredient = getIngredientById(ingredientId);
+                    if (ingredient) showItemTooltip(ingredient, e);
+                }
+            };
         });
         
         // For ingredients in the slots
@@ -2088,86 +2822,143 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Expedition handling
+    // Expedition handling (in-page modal)
     const expeditionBtn = document.getElementById('expedition-btn');
     const expeditionModal = document.getElementById('expedition-modal');
+    const expeditionContainer = document.getElementById('expedition-container');
+    const expeditionLevelSelect = document.getElementById('expedition-level-select');
+    const expeditionLevelThumb = document.querySelector('#expedition-level-select .level-thumbnail');
+
     let currentGame = null;
+    let expeditionWired = false;
 
-    expeditionBtn.addEventListener('click', function() {
-        expeditionModal.style.display = 'block';
-        const container = document.getElementById('expedition-container');
-        container.style.display = 'none';
-
-        document.querySelector('.level-thumbnail').addEventListener('click', function() {
-            const container = document.getElementById('expedition-container');
-            container.style.display = 'block';
-            document.getElementById('expedition-level-select').style.display = 'none';
-
-            // Initialize game with audio elements
-            currentGame = new AlchemyBlaster({
-                container: container,
-                sounds: {
-                    shoot: document.getElementById('shoot-sound'),
-                    hit1: document.getElementById('hit1-sound'),
-                    hit2: document.getElementById('hit2-sound'),
-                    victory: document.getElementById('victory-sound'),
-                    victory1: document.getElementById('victory1-sound'),
-                    victory2: document.getElementById('victory2-sound'),
-                    gameOver: document.getElementById('gameover-sound'),
-                    gameOver1: document.getElementById('gameover1-sound'),
-                    spellfire: [
-                        document.getElementById('spellfire-sound'),
-                        document.getElementById('spellfire1-sound'),
-                        document.getElementById('spellfire2-sound'),
-                        document.getElementById('spellfire3-sound')
-                    ],
-                    alizaHit1: document.getElementById('aliza-hit1-sound'),
-                    alizaHit2: document.getElementById('aliza-hit2-sound'),
-                    alizaVictory1: document.getElementById('aliza-victory1-sound'),
-                    alizaVictory2: document.getElementById('aliza-victory2-sound'),
-                    alizaGameOver1: document.getElementById('aliza-gameover1-sound'),
-                    alizaGameOver2: document.getElementById('aliza-gameover2-sound')
-                },
-                onRewardsCollected: function(rewards) {
-                    // Add rewards to player inventory
-                    if (rewards && Array.isArray(rewards)) {
-                        rewards.forEach(reward => {
-                            if (reward.id && reward.amount) {
-                                playerInventory[reward.id] = (playerInventory[reward.id] || 0) + reward.amount;
-                            }
-                        });
-                        
-                        // Save updated inventory
-                        localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
-                        
-                        // Reload ingredients drawer
-                        const activeCategory = document.querySelector('.category-btn.active').dataset.category;
-                        loadIngredients(activeCategory);
-                    }
-                }
-            });
-        });
-    });
-
-    // Close expedition modal
-    expeditionModal.querySelector('.close').addEventListener('click', function() {
-        expeditionModal.style.display = 'none';
-        if (currentGame) {
-            currentGame.gameState = 'menu';
-            document.getElementById('expedition-level-select').style.display = 'block';
-            document.getElementById('expedition-container').style.display = 'none';
+    function stopCurrentExpeditionGame() {
+        if (currentGame && typeof currentGame.destroy === 'function') {
+            currentGame.destroy();
         }
-    });
+        currentGame = null;
+        if (expeditionContainer) expeditionContainer.style.display = 'none';
+    }
 
-    // Close modal when clicking outside
-    window.addEventListener('click', function(event) {
-        if (event.target === expeditionModal) {
-            expeditionModal.style.display = 'none';
-            if (currentGame) {
-                currentGame.gameState = 'menu';
-                document.getElementById('expedition-level-select').style.display = 'block';
-                document.getElementById('expedition-container').style.display = 'none';
+    function applyExpeditionRewards(rewards) {
+        // `distributeRewards()` returns aggregated objects: [{ id, amount }]
+        if (!rewards || !Array.isArray(rewards)) return;
+
+        rewards.forEach(rewardId => {
+            if (typeof rewardId === 'string' && rewardId.length > 0) {
+                playerInventory[rewardId] = (playerInventory[rewardId] || 0) + 1;
+            } else if (rewardId && rewardId.id && rewardId.amount) {
+                // Backwards compatible if we ever return objects
+                playerInventory[rewardId.id] = (playerInventory[rewardId.id] || 0) + rewardId.amount;
+            }
+        });
+
+        localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
+        const activeCategory = document.querySelector('.category-btn.active').dataset.category;
+        loadIngredients(activeCategory);
+
+        // Log expedition rewards with timestamp for tracking
+        if (window.Logbook && typeof window.Logbook.addExpeditionRewards === 'function') {
+            try {
+                window.Logbook.addExpeditionRewards({
+                    locationId: 'lissome-plains',
+                    locationName: 'Lissome Plains',
+                    score: currentGame && typeof currentGame.score === 'number' ? currentGame.score : null,
+                    round: currentGame && typeof currentGame.round === 'number' ? currentGame.round : null,
+                    wave: currentGame && typeof currentGame.wave === 'number' ? currentGame.wave : null,
+                    rewards
+                });
+            } catch (e) {
+                console.warn('Failed to log expedition rewards', e);
             }
         }
-    });
+    }
+
+    function showExpeditionLevelSelect() {
+        if (expeditionContainer) expeditionContainer.style.display = 'none';
+        if (expeditionLevelSelect) expeditionLevelSelect.style.display = 'block';
+    }
+
+    function startExpeditionGame() {
+        if (!expeditionContainer) return;
+
+        // Stop any existing game instance to avoid listener stacking.
+        stopCurrentExpeditionGame();
+
+        expeditionContainer.style.display = 'block';
+        if (expeditionLevelSelect) expeditionLevelSelect.style.display = 'none';
+
+        // Start a new game instance each time to avoid input-handler stacking.
+        currentGame = new AlchemyBlaster({
+            container: expeditionContainer,
+            enemyStyle: 'invaders',
+            sounds: {
+                shoot: document.getElementById('shoot-sound'),
+                hit1: document.getElementById('hit1-sound'),
+                hit2: document.getElementById('hit2-sound'),
+                victory: document.getElementById('victory-sound'),
+                victory1: document.getElementById('victory1-sound'),
+                victory2: document.getElementById('victory2-sound'),
+                gameOver: document.getElementById('gameover-sound'),
+                gameOver1: document.getElementById('gameover1-sound'),
+                spellfire: [
+                    document.getElementById('spellfire-sound'),
+                    document.getElementById('spellfire1-sound'),
+                    document.getElementById('spellfire2-sound'),
+                    document.getElementById('spellfire3-sound')
+                ],
+                alizaHit1: document.getElementById('aliza-hit1-sound'),
+                alizaHit2: document.getElementById('aliza-hit2-sound'),
+                alizaVictory1: document.getElementById('aliza-victory1-sound'),
+                alizaVictory2: document.getElementById('aliza-victory2-sound'),
+                alizaGameOver1: document.getElementById('aliza-gameover1-sound'),
+                alizaGameOver2: document.getElementById('aliza-gameover2-sound')
+            },
+            onRewardsCollected: applyExpeditionRewards,
+            onReturnToMenu: () => {
+                stopCurrentExpeditionGame();
+                showExpeditionLevelSelect();
+            },
+            onExit: () => {
+                stopCurrentExpeditionGame();
+                if (expeditionModal) expeditionModal.style.display = 'none';
+                showExpeditionLevelSelect();
+            }
+        });
+    }
+
+    function openExpeditionModal() {
+        if (!expeditionModal) return;
+        expeditionModal.style.display = 'block';
+        showExpeditionLevelSelect();
+
+        if (!expeditionWired) {
+            expeditionWired = true;
+
+            if (expeditionLevelThumb) {
+                expeditionLevelThumb.addEventListener('click', startExpeditionGame);
+            }
+
+            const closeBtn = expeditionModal.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    stopCurrentExpeditionGame();
+                    expeditionModal.style.display = 'none';
+                    showExpeditionLevelSelect();
+                });
+            }
+
+            window.addEventListener('click', function(event) {
+                if (event.target === expeditionModal) {
+                    stopCurrentExpeditionGame();
+                    expeditionModal.style.display = 'none';
+                    showExpeditionLevelSelect();
+                }
+            });
+        }
+    }
+
+    if (expeditionBtn) {
+        expeditionBtn.addEventListener('click', openExpeditionModal);
+    }
 });

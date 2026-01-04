@@ -1,0 +1,68 @@
+"H:\repos\Crafting Tools\assets\images\Babybrain Syrup.webp"
+"H:\repos\Crafting Tools\assets\images\Arcane Catalyst Brew.webp"
+"H:\repos\Crafting Tools\assets\images\sweet rejuvenation porridge.webp"
+"H:\repos\Crafting Tools\assets\images\Sweet Energy Elixir.webp"
+"H:\repos\Crafting Tools\assets\images\Soothing Herb Biscuit.webp"
+"H:\repos\Crafting Tools\assets\images\Refractive Elixir.webp"
+"H:\repos\Crafting Tools\assets\images\Potion of Parental Power.webp"
+"H:\repos\Crafting Tools\assets\images\Omni-Infusion Elixir.webp"
+"H:\repos\Crafting Tools\assets\images\Mystic Surge Tonic.webp"
+"H:\repos\Crafting Tools\assets\images\Morning Boost Pancake.webp"
+"H:\repos\Crafting Tools\assets\images\Mild Recovery Porridge.webp"
+"H:\repos\Crafting Tools\assets\images\Metallic Bonding Resin.webp"
+"H:\repos\Crafting Tools\assets\images\Mending Muffin.webp"
+"H:\repos\Crafting Tools\assets\images\Littlespace Lick.webp"
+"H:\repos\Crafting Tools\assets\images\Honeyed Herbal Tonic.webp"
+"H:\repos\Crafting Tools\assets\images\Herbal Shield Stew.webp"
+"H:\repos\Crafting Tools\assets\images\herbal infusion.webp"
+"H:\repos\Crafting Tools\assets\images\Healthy Bread Pudding.webp"
+"H:\repos\Crafting Tools\assets\images\Giggle Gas.webp"
+"H:\repos\Crafting Tools\assets\images\Fritter of Focus.webp"
+"H:\repos\Crafting Tools\assets\images\enhanced Omni-Infusion Elixir.webp"
+"H:\repos\Crafting Tools\assets\images\Dragon's Fist Elixir.webp"
+"H:\repos\Crafting Tools\assets\images\Deduction Tonic.webp"
+"H:\repos\Crafting Tools\assets\images\Comforting Custard.webp"
+"H:\repos\Crafting Tools\assets\images\Bitter Sweet Draught.webp"
+
+
+
+23. Littlespace Lick
+
+Ingredients: Turbinado Sugar, Any Fruit or Sweet Herb, Tastanium Crystal
+Effect: Restores 2d8hp, bonus +1 to all rolls for one hour, but incontinence for 4 hours, with immediate potty check upon consumption.
+Image Prompt:
+
+A large, swirl lollipop on a sturdy stick, isolated on a white background. The candy swirl is vibrant pink and blue, embedded with large, jagged, glittering crystals (Tastanium). It has a sugary, frosted texture. A small "sparkle" effect surrounds it. Anime candy style, cute and colorful.
+
+24. Babybrain Syrup
+
+Ingredients: Lunar Dodo Egg, Sunset Essense, Birch Syrup, Star Sugar
+Effect: Effects are as the spell Babybrain, but for 12 hours per dose. One recipe produces 4 doses. A half dose can affect a drinker for 4 hours, but allows for 8 doses to be spread out instead of 4.
+Image Prompt:
+
+A glass syrup bottle with a handle, isolated on a white background. The liquid inside is a beautiful gradient from sunset orange at the bottom to deep twilight blue at the top, filled with tiny floating edible stars (Star Sugar). It looks thick and sweet. The glass is clear to show off the gradient. Anime style, dreamy colors.
+
+25. Giggle Gas (Incontinence Gas)
+
+Ingredients: Dreamvapor, Defractor Prism, Prismatic Activator
+Effect: This gas must be bottled immediately during creation or else the resulting mixture becomes a frothing and roiling open generated cloud of thick pink sparkling gas. Any who breathe it and fail a DC 15 Con check are rendered incontinent for 1d4 days for every 1 round they inhale the gas, cumulatively, before having the toxin fully expelled from their body (average toxin cures and paladin lay on hands work). Subsequent inhalations are subject to another check, but continue to add to the incontinence length.
+Image Prompt:
+
+A spherical glass flask with a heavy, reinforced stopper, isolated on a white background. Inside, a thick, opaque pink gas swirls violently, filled with glitter. A tiny wisp of pink gas escapes the seal, forming a faint smiley face or giggle shape. The gas looks dense and pressurized. Vibrant pinks, cel-shaded.
+
+26. Potion of Parental Power
+
+Ingredients: Dreamvapor, Vitalocanum, Robusca, Prismatic Activator
+Effect: Functions as the Parental Power spell, but for 4 hours per dose, the recipe creates 2 doses or 3 if the player gets a rare output of a Perfect Potion.
+Image Prompt:
+
+A tall, majestic potion bottle that looks like a trophy or a chess king, isolated on a white background. The liquid is a glowing, authoritative gold (Robusca/Vitalocanum mix) with swirling rainbow currents (Prismatic Activator). It radiates a sense of strength and height. The glass is thick and expensive-looking. RPG item art style, high quality.
+
+
+
+
+
+
+
+
+

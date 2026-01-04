@@ -29,8 +29,8 @@ const recipes = [
             description: 'Smooth, creamy butter, perfect for cooking.',
             effects: 'Adds richness to food dishes.',
             category: 'food',
-            image: 'assets/images/food/butter.png',
-            craftedImage: 'assets/images/food/butter-small.png'
+            image: 'assets/images/food/butter.webp',
+            craftedImage: 'assets/images/food/butter-small.webp'
         }
     },
     {
@@ -66,8 +66,8 @@ const recipes = [
             description: 'Butter infused with aromatic herbs.',
             effects: 'Adds rich flavor to any dish.',
             category: 'food',
-            image: 'assets/images/food/herb-butter.png',
-            craftedImage: 'assets/images/food/herb-butter-small.png'
+            image: 'assets/images/food/herb-butter.webp',
+            craftedImage: 'assets/images/food/herb-butter-small.webp'
         }
     },
     {
@@ -79,7 +79,7 @@ const recipes = [
             description: 'A basic healing potion that restores vitality.',
             effects: 'Restores 25 health points when consumed.',
             category: 'potion',
-            image: 'assets/images/potions/health-potion.png'
+            image: 'assets/images/potions/health-potion.webp'
         }
     },
     {
@@ -91,7 +91,7 @@ const recipes = [
             description: 'A magical sugar with extraordinary properties.',
             effects: 'Makes foods taste incredible and adds magical properties.',
             category: 'food legendary',
-            image: 'assets/images/food/turbinado-sugar.png'
+            image: 'assets/images/food/turbinado-sugar.webp'
         }
     },
     {
@@ -103,8 +103,8 @@ const recipes = [
             description: 'The tried and true classic. Almost no one can mess this up- delicious even when it turns to soup!',
             effects: 'Restores 6HP, 8 if savored during a short rest.',
             category: 'food',
-            image: 'assets/images/food/vanilla-ice-cream.png',
-            craftedImage: 'assets/images/food/vanilla-ice-cream-small.png'
+            image: 'assets/images/food/vanilla-ice-cream.webp',
+            craftedImage: 'assets/images/food/vanilla-ice-cream-small.webp'
         }
     },
     {
@@ -116,7 +116,7 @@ const recipes = [
             description: 'Some say they taste citrus, others swear there are hints of custard and aromatics- and yet still more profess their belief it tastes like the platonic ideal of blue children\'s modelling clay- all of them agree it is one of the best iced confections ever created.',
             effects: 'Resistance to fire for one dungeon or expedition. When consumed on expedition, you instantly succeed 2 of the required checks for completion. When consumed it restores 12HP and cures all non-magical diseases and afflictions.',
             category: 'food legendary',
-            image: 'assets/images/food/azure-ice-cream.png'
+            image: 'assets/images/food/azure-ice-cream.webp'
         }
     }
 ];

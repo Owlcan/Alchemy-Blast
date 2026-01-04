@@ -705,7 +705,7 @@ function fillUtilitiesTab(container) {
                     description: 'This is a test item to verify the tooltip system is working correctly.',
                     category: 'debug test',
                     effects: 'No effects, just testing the tooltip system.',
-                    image: 'assets/images/placeholder.png'
+                    image: 'assets/images/placeholder.webp'
                 };
                 
                 // Show the tooltip

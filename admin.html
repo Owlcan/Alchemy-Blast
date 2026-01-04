@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crafting Tools Admin Bundle Builder</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <style>
+        body { background: #101010; }
+        .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 16px; color: #eee; }
+        .admin-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .admin-top h1 { margin: 0; font-size: 20px; }
+        .admin-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+        .panel { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .controls input, .controls select { padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.45); color: #eee; }
+        .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+        .item { border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.25); display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+        .item img { width: 56px; height: 56px; object-fit: contain; background: rgba(255,255,255,0.05); border-radius: 6px; }
+        .item h4 { margin: 0; font-size: 14px; }
+        .item .meta { opacity: 0.85; font-size: 12px; margin-top: 4px; }
+        .item .actions { margin-top: 8px; display: flex; gap: 8px; }
+        .bundle-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .bundle-row { display: grid; grid-template-columns: 1fr 64px 70px; gap: 8px; align-items: center; }
+        .bundle-row input { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.45); color: #eee; }
+        .bundle-row button { padding: 6px 10px; }
+        .small { font-size: 12px; opacity: 0.85; }
+        .mt8 { margin-top: 8px; }
+        .vis-hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="admin-wrap">
+        <div class="admin-top">
+            <h1>Admin Bundle Builder</h1>
+            <div class="small">Build a grant bundle JSON without touching player saves.</div>
+        </div>
+
+        <div class="admin-grid">
+            <div class="panel">
+                <div class="controls">
+                    <select id="admin-source" aria-label="Item source" title="Item source">
+                        <option value="all" selected>All Items</option>
+                        <option value="ingredients">Ingredients</option>
+                        <option value="crafted">Crafted Items</option>
+                    </select>
+                    <select id="admin-category" aria-label="Category" title="Category">
+                        <option value="all" selected>All Categories</option>
+                        <option value="herb">Herbs</option>
+                        <option value="crystal">Crystals</option>
+                        <option value="metal">Metals</option>
+                        <option value="essence">Essences</option>
+                        <option value="food">Food</option>
+                        <option value="legendary">Legendary</option>
+                    </select>
+                    <input id="admin-search" type="text" placeholder="Search by name or id..." aria-label="Search" title="Search" />
+                </div>
+
+                <div id="admin-items" class="items"></div>
+            </div>
+
+            <div class="panel">
+                <div class="controls">
+                    <button id="admin-export" class="fancy-button">Export Bundle JSON</button>
+                    <button id="admin-import" class="fancy-button">Load Bundle JSON</button>
+                    <button id="admin-clear" class="fancy-button">Clear</button>
+                </div>
+
+                <div class="small mt8">Bundle items (id + amount)</div>
+                <div id="admin-bundle" class="bundle-list"></div>
+            </div>
+        </div>
+
+        <input id="admin-file" class="vis-hidden" type="file" accept="application/json" />
+    </div>
+
+    <script src="ingredients.js"></script>
+    <script src="recipes.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

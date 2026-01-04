@@ -4,6 +4,11 @@ console.log("Debug helper loaded");
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Debug helper loaded');
+
+    let __debugInitialized = false;
+    function initializeDebugPanel() {
+        if (__debugInitialized) return;
+        __debugInitialized = true;
     
     // Fix for potential errors - check if required variables exist
     if (typeof ingredients === 'undefined') {
@@ -723,4 +728,20 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Add button before toggle button
     debugPanel.insertBefore(checkChannelBtn, toggleButton);
+    }
+
+    // Locked by default. Unlock by dispatching: window.dispatchEvent(new CustomEvent('craftingtools:debug-unlock'))
+    if (!window.__CT_DEBUG_UNLOCKED__) {
+        window.addEventListener('craftingtools:debug-unlock', function() {
+            window.__CT_DEBUG_UNLOCKED__ = true;
+            initializeDebugPanel();
+        }, { once: true });
+        window.__craftingToolsUnlockDebug = function() {
+            window.__CT_DEBUG_UNLOCKED__ = true;
+            initializeDebugPanel();
+        };
+        return;
+    }
+
+    initializeDebugPanel();
 });

@@ -1,0 +1,1104 @@
+:root {
+    --workspace-brown: #5d4037;
+    --workspace-trim: #d4af37;
+    --button-bg: #8d6e63;
+    --button-hover: #a1887f;
+    --slot-bg: #3e2723;
+    --channel-empty: #2d2d2d;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+}
+
+.game-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    color: var(--workspace-trim);
+    text-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+}
+
+.header-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.fancy-button {
+    background-color: var(--button-bg);
+    color: #fff;
+    border: 2px solid var(--workspace-trim);
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s;
+}
+
+.fancy-button:hover {
+    background-color: var(--button-hover);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), 0 0 5px rgba(212, 175, 55, 0.5);
+    transform: translateY(-2px);
+}
+
+.workspace {
+    background-color: var(--workspace-brown);
+    border: 8px solid var(--workspace-trim);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    width: 115%; /* Added to make the workspace 15% wider */
+    max-width: 115%; /* Added to ensure the workspace expands */
+    margin: 0 auto; /* Center the workspace */
+}
+
+.alchemy-station {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+    width: 100%; /* Ensure it fills the wider workspace */
+}
+
+/* Main container for the crafting area - NEW LAYOUT */
+.ingredient-slots {
+    display: grid;
+    grid-template-columns: auto 70px auto 70px auto 70px auto;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: 
+        "slotA channelAB slotB channelBC slotC channelCD slotD"
+        ". . . slotE . . ."
+        ". . . channelEResult . . ."
+        ". . . result . . .";
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+    padding: 20px;
+    position: relative;
+    width: 100%;
+    max-width: 900px; /* Increased from 700px to use more space */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Position each slot in the grid */
+#slot-a { grid-area: slotA; }
+#slot-b { grid-area: slotB; }
+#slot-c { grid-area: slotC; }
+#slot-d { grid-area: slotD; }
+#slot-e { 
+    grid-area: slotE; 
+    margin: 20px auto; /* Center and add vertical space */
+    transition: all 0.3s ease;
+}
+
+#channel-a-b { grid-area: channelAB; }
+#channel-b-c { grid-area: channelBC; }
+#channel-c-d { grid-area: channelCD; }
+#channel-e-result { 
+    grid-area: channelEResult; 
+    height: 20px;
+    width: 70px;
+    background-color: var(--channel-empty);
+    position: relative;
+    justify-self: center;
+}
+
+#result-chamber { 
+    grid-area: result; 
+    margin: 20px auto; /* Center result chamber */
+}
+
+/* Base styles for all slots */
+.ingredient-slot {
+    width: 80px;
+    height: 80px;
+    background-color: var(--slot-bg);
+    border: 2px solid var(--workspace-trim);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Base styles for all channels - simplified, no bent channel */
+.channel {
+    height: 20px;
+    width: 70px;
+    background-color: var(--channel-empty);
+    position: relative;
+    align-self: center;
+}
+
+/* Remove special styles for C-D channel since it's now a regular channel */
+#channel-c-d {
+    height: 20px;
+    width: 70px;
+    background-color: var(--channel-empty);
+}
+
+/* Remove any before/after elements for the C-D channel */
+#channel-c-d::before,
+#channel-c-d::after {
+    content: none;
+}
+
+/* Standard channel fill for all channels including C-D without any bent channel logic */
+#channel-c-d .channel-filled {
+    position: absolute;
+    height: 6px;
+    top: 7px;
+    left: 0;
+    width: 0%;
+    background: #4a90e2;
+    transition: width 1s ease-in-out, opacity 1s ease-out;
+    border-radius: 3px;
+    z-index: 5;
+    opacity: 1;
+    /* Remove any animation property that might override the transition */
+    animation: none !important;
+}
+
+/* Remove vertical flow that is no longer needed */
+#channel-c-d .vertical-flow {
+    display: none;
+}
+
+.ingredient-slot::after {
+    content: attr(data-position);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Regular slots (A-D) */
+.ingredient-slot:not(.exotic)::after {
+    color: var(--workspace-trim);
+    opacity: 0.5;
+}
+
+/* Exotic slot (E) */
+.ingredient-slot.exotic::after {
+    color: #9fa8da;
+    opacity: 0.5;
+}
+
+/* Make sure ingredients appear above the labels */
+.ingredient-slot img {
+    position: relative;
+    z-index: 1;
+}
+
+/* Add slot labels */
+.ingredient-slot::before {
+    content: attr(data-position);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Regular slots (A-D) */
+.ingredient-slot:not(.exotic)::before {
+    color: #d4af37;
+}
+
+/* Exotic slot (E) */
+.ingredient-slot.exotic::before {
+    color: #7c4dff;
+}
+
+/* Make sure ingredients appear above the labels */
+.ingredient-slot img {
+    position: relative;
+    z-index: 1;
+}
+
+.ingredient-slot.exotic {
+    background-color: #311b92;
+    box-shadow: 0 0 10px #7c4dff;
+}
+
+.ingredient-slot img {
+    max-width: 90%;
+    max-height: 90%;
+    transition: all 0.3s;
+}
+
+.result-chamber {
+    width: 100px;
+    height: 100px;
+    background-color: var(--slot-bg);
+    border: 2px solid var(--workspace-trim);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    transition: all 0.3s ease;
+}
+
+.result-chamber img {
+    max-width: 80%;
+    max-height: 80%;
+}
+
+.brew-button {
+    font-size: 1.2rem;
+    padding: 10px 30px;
+    background-color: #4caf50;
+    transition: all 0.3s;
+}
+
+.brew-button:hover {
+    background-color: #66bb6a;
+}
+
+.brew-button:disabled {
+    background-color: #78909c;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.ingredients-drawer {
+    background-color: #4e342e;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.ingredients-drawer h3 {
+    color: var(--workspace-trim);
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.ingredient-categories {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.category-btn, .comp-category-btn {
+    background-color: #3e2723;
+    color: #e0e0e0;
+    border: 1px solid var(--workspace-trim);
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.category-btn:hover, .comp-category-btn:hover {
+    background-color: #4e342e;
+}
+
+.category-btn.active, .comp-category-btn.active {
+    background-color: var(--workspace-trim);
+    color: #3e2723;
+    font-weight: bold;
+}
+
+.ingredients-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 15px;
+    padding: 10px;
+    max-height: 300px; /* Increased from 200px */
+    overflow-y: auto;
+}
+
+.ingredient-item {
+    width: 48px;
+    height: 48px;
+    background-color: var(--slot-bg);
+    border: 2px solid #8d6e63;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: grab;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.ingredient-item:hover {
+    transform: scale(1.1);
+    z-index: 1;
+    max-width: 150px; /* Add max size limit */
+    max-height: 150px; /* Add max size limit */
+}
+
+.ingredient-item img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+}
+
+.ingredient-item.botanical { border-color: #66bb6a; }
+.ingredient-item.mineral { border-color: #78909c; }
+.ingredient-item.food { border-color: #ffb74d; }
+.ingredient-item.rare { border-color: #7986cb; }
+.ingredient-item.legendary { 
+    border-color: #b39ddb; 
+    box-shadow: 0 0 10px rgba(179, 157, 219, 0.5);
+}
+.ingredient-item.exotic {
+    border-color: #ff4081;
+    box-shadow: 0 0 10px rgba(255, 64, 129, 0.5);
+}
+
+.ingredient-count {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background-color: var(--workspace-trim);
+    color: #3e2723;
+    border-radius: 50%;
+    width: 16px;  /* Reduced from 20px */
+    height: 16px; /* Reduced from 20px */
+    display: flex; /* Changed from 'none' to 'flex' */
+    justify-content: center;
+    align-items: center;
+    font-size: 0.75rem; /* Slightly smaller font */
+    font-weight: bold;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+    background-color: #5d4037;
+    margin: 5% auto;
+    padding: 20px;
+    border: 3px solid var(--workspace-trim);
+    width: 80%;
+    max-width: 800px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    position: relative;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.close {
+    color: var(--workspace-trim);
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close:hover {
+    color: #fff;
+}
+
+.compendium-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.compendium-item {
+    background-color: #4e342e;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #8d6e63;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.compendium-item img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.compendium-item h4 {
+    font-size: 1rem;
+    color: var(--workspace-trim);
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.compendium-item p {
+    font-size: 0.9rem;
+    color: #e0e0e0;
+    text-align: center;
+}
+
+.result-modal-content {
+    text-align: center;
+}
+
+.result-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.result-display img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+#result-name {
+    color: var(--workspace-trim);
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+
+#result-description {
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+#result-effects {
+    padding: 10px;
+    background-color: #4e342e;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+#collect-btn {
+    font-size: 1.2rem;
+    padding: 10px 30px;
+    margin-top: 10px;
+}
+
+/* Animations */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+    50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.8); }
+    100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+}
+
+.pulse {
+    animation: pulse 1s infinite;
+}
+
+.glow {
+    animation: glow 2s infinite;
+}
+
+/* For dragging */
+.dragging {
+    opacity: 0.5;
+}
+
+.can-drop {
+    background-color: #4e342e;
+}
+
+/* Channel fill effect */
+.channel-filled {
+    position: absolute;
+    height: 6px;
+    top: 7px;
+    left: 0;
+    width: 0%;
+    transition: width 1s ease-in-out, opacity 1s ease-out;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    z-index: 5;
+    border-radius: 3px;
+    overflow: hidden;
+    opacity: 1;
+    background: #4a90e2; /* Base color for the channel */
+    animation: none !important; /* Prevent any animation from interfering with the transition */
+}
+
+/* Remove keyframes that might be targeting channel-c-d specifically */
+@keyframes channelFillCD {
+    /* This keyframe is removed to prevent any special treatment */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .ingredient-slots {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .ingredient-slot {
+        width: 70px;
+        height: 70px;
+        margin: 5px;
+    }
+    
+    .channel {
+        width: 40px;
+    }
+    
+    .result-chamber {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .ingredients-container {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    }
+
+    .workspace {
+        width: 100%; /* Reset width for mobile */
+        max-width: 100%;
+    }
+
+    /* Ensure mobile layout keeps slots aligned */
+    #slot-a, #slot-b, #slot-c, #slot-d {
+        margin-top: 0;
+    }
+}
+
+/* Improve drag visual feedback */
+.ingredient-item {
+    cursor: grab;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ingredient-item:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.ingredient-item.dragging {
+    opacity: 0.6;
+    transform: scale(1.1);
+    cursor: grabbing;
+}
+
+.ingredient-slot.can-drop {
+    background-color: rgba(78, 52, 46, 0.8);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.7) inset;
+    transform: scale(1.05);
+    transition: all 0.2s;
+}
+
+/* Recipe Book Styles */
+.recipe-book-content {
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.recipe-book-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 15px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.recipe-item {
+    background-color: #4e342e;
+    border: 2px solid #8d6e63;
+    border-radius: 8px;
+    padding: 20px;  /* Increase padding */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s;
+}
+
+.recipe-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.recipe-description {
+    font-size: 0.9rem;
+    text-align: left;  /* Change to left alignment */
+    margin: 8px 0;
+    color: #fff;
+    width: 100%;
+    line-height: 1.4;  /* Add line height */
+}
+
+.recipe-effects {
+    font-size: 0.85rem;
+    text-align: left;  /* Change to left alignment */
+    font-style: italic;
+    margin: 8px 0 15px 0;
+    color: #e0e0e0;
+    width: 100%;
+    line-height: 1.4;  /* Add line height */
+}
+
+/* Recipe Book Specific Styles */
+.recipe-book-items .recipe-item-image {
+    width: 70px;  /* Reduced size */
+    height: 70px;
+    background-color: var(--slot-bg);
+    border-radius: 50%;
+    padding: 6px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 10px auto;
+    box-shadow: 
+        0 0 15px rgba(212, 175, 55, 0.3),
+        inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Inner glow */
+.recipe-book-items .recipe-item-image::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    background: radial-gradient(circle at center,
+        rgba(212, 175, 55, 0.6) 0%,
+        rgba(212, 175, 55, 0.2) 60%,
+        transparent 80%
+    );
+    border-radius: 50%;
+    z-index: 1;
+}
+
+/* Outer ring */
+.recipe-book-items .recipe-item-image::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+    z-index: 2;
+}
+
+.recipe-book-items .recipe-item-image img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(0 0 3px rgba(212, 175, 55, 0.4));
+}
+
+/* Fixed recipe item image container */
+.recipe-item-image {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 15px auto;
+    background: radial-gradient(circle at center,
+        rgba(62, 39, 35, 0.9) 0%,
+        rgba(62, 39, 35, 1) 100%
+    );
+    border-radius: 50%;
+    padding: 8px;
+    position: relative;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.recipe-item-image::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center,
+        rgba(212, 175, 55, 0.5) 0%,
+        rgba(212, 175, 55, 0.2) 50%,
+        transparent 70%
+    );
+    z-index: 1;
+    pointer-events: none;
+}
+
+.recipe-item-image::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
+    border-radius: 50%;
+    border: 2px solid rgba(212, 175, 55, 0.4);
+    z-index: 2;
+}
+
+.recipe-item-image img {
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+    z-index: 3;
+    position: relative;
+}
+
+.recipe-item h3 {
+    color: #d4af37;
+    margin: 10px 0;
+    text-align: center;
+    font-size: 1.1rem;
+    width: 100%;
+}
+
+.recipe-item p {
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #fff;
+    width: 100%;
+}
+
+.recipe-instructions {
+    margin-top: 10px;
+    width: 100%;
+    border-top: 1px solid #8d6e63;
+    padding-top: 10px;
+}
+
+/* Recipe ingredients styling to match compendium better */
+.recipe-ingredients {
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 8px; /* Slightly larger gap to accommodate larger icons */
+    margin-top: 5px;
+    position: relative;
+    padding: 10px 0;
+    overflow-x: auto; /* Allow horizontal scroll if too many ingredients */
+}
+
+.recipe-ingredient {
+    width: 40px; /* Larger to match compendium */
+    height: 40px;
+    background-color: var(--slot-bg);
+    border: 1px solid #8d6e63;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+
+.recipe-ingredient img {
+    max-width: 50%;
+    max-height: 50%;
+    object-fit: contain;
+}
+
+/* Remove connective line since we have consistent spacing instead */
+.recipe-ingredients::before {
+    content: none;
+}
+
+/* Enhanced Channel animation styles */
+.channel-filled {
+    position: absolute;
+    height: 6px;
+    top: 7px;
+    left: 0;
+    width: 0%;
+    transition: width 1s ease-in-out, opacity 1s ease-out;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    z-index: 5;
+    border-radius: 3px;
+    overflow: hidden;
+    opacity: 1;
+    background: #4a90e2; /* Base color for the channel */
+    animation: none !important; /* Prevent any animation from interfering with the transition */
+}
+
+.channel-filled .liquid-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg,
+        rgba(74, 144, 226, 0.3) 0%,
+        rgba(74, 144, 226, 0.8) 50%,
+        rgba(74, 144, 226, 0.3) 100%
+    );
+    animation: flow 2s linear infinite;
+}
+
+@keyframes flow {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+}
+
+.channel-filled.fade-out {
+    opacity: 0;
+}
+
+/* Rename Craft button (previously brew button) */
+.craft-button {
+    font-size: 1.2rem;
+    padding: 10px 30px;
+    background-color: #4caf50;
+    transition: all 0.3s;
+}
+
+.craft-button:hover {
+    background-color: #66bb6a;
+}
+
+.craft-button:disabled {
+    background-color: #78909c;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Recipe Book Items - Enhanced */
+.recipe-book-items .recipe-item {
+    position: relative;
+    z-index: 1;
+}
+
+.recipe-book-items .recipe-item-image {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 15px auto;
+    background-color: var(--slot-bg);
+    border-radius: 50%;
+    padding: 8px;
+    position: relative;
+    isolation: isolate;
+    
+    /* Enhanced glow effects */
+    box-shadow: 
+        0 0 20px rgba(212, 175, 55, 0.4),
+        inset 0 0 15px rgba(0, 0, 0, 0.5);
+}
+
+.recipe-book-items .recipe-item-image::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    background: radial-gradient(circle at center,
+        rgba(212, 175, 55, 0.6) 0%,
+        rgba(212, 175, 55, 0.3) 35%,
+        transparent 70%
+    );
+    border-radius: 50%;
+    z-index: -1;
+}
+
+.recipe-book-items .recipe-item-image::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 2px solid rgba(212, 175, 55, 0.5);
+    z-index: 2;
+}
+
+.recipe-book-items .recipe-item-image img {
+    width: 85%;
+    height: 85%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+    z-index: 3;
+}
+
+/* Crafted Items Drawer Styles */
+.crafted-items-drawer {
+    background-color: #4e342e;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.crafted-items-container {
+    display: grid;
+    grid-auto-flow: column; /* Make grid flow horizontally */
+    grid-template-rows: repeat(3, 1fr); /* Show up to 3 rows */
+    gap: 15px;
+    padding: 10px;
+    max-height: 230px; /* Adjusted to accommodate 3 rows of 60px items + gaps */
+    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-y: hidden; /* Prevent vertical scrolling */
+    scrollbar-width: thin;
+    scrollbar-color: var(--workspace-trim) var(--slot-bg);
+}
+
+.crafted-items-container::-webkit-scrollbar {
+    height: 8px; /* Thin scrollbar for webkit browsers */
+}
+
+.crafted-items-container::-webkit-scrollbar-track {
+    background: var(--slot-bg);
+    border-radius: 4px;
+}
+
+.crafted-items-container::-webkit-scrollbar-thumb {
+    background-color: var(--workspace-trim);
+    border-radius: 4px;
+}
+
+.crafted-items-drawer h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--workspace-trim);
+    margin-bottom: 10px;
+}
+
+.collapse-btn {
+    background: none;
+    border: none;
+    color: var(--workspace-trim);
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0 5px;
+    transition: transform 0.3s;
+}
+
+.collapse-btn.collapsed {
+    transform: rotate(-90deg);
+}
+
+.crafted-items-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 15px;
+    padding: 10px;
+    max-height: 300px; /* Increased from 200px to match ingredients */
+    overflow-y: auto;
+    transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+}
+
+.crafted-items-container.collapsed {
+    max-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.crafted-item {
+    width: 60px;
+    height: 60px;
+    background-color: var(--slot-bg);
+    border: 2px solid var(--workspace-trim);
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.crafted-item img {
+    max-width: 85%;
+    max-height: 85%;
+    object-fit: contain;
+}
+
+.crafted-count {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background-color: var(--workspace-trim);
+    color: #3e2723;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+/* Glow effect for the exotic slot when filled */
+.exotic-filled {
+    animation: exotic-glow 2s infinite alternate;
+    box-shadow: 0 0 15px rgba(124, 77, 255, 0.8);
+}
+
+/* Special sparkle effect for exotic slot */
+#slot-e.has-ingredient::after {
+    content: "✨";
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 24px;
+    color: #ffeb3b;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    animation: sparkle 1.5s infinite;
+    z-index: 10;
+}
+
+@keyframes exotic-glow {
+    0% { box-shadow: 0 0 10px rgba(124, 77, 255, 0.5); }
+    100% { box-shadow: 0 0 25px rgba(124, 77, 255, 1); }
+}
+
+@keyframes sparkle {
+    0% { transform: scale(0.8) rotate(0deg); opacity: 0.5; }
+    50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+    100% { transform: scale(0.8) rotate(360deg); opacity: 0.5; }
+}
+
+/* The end of the file */

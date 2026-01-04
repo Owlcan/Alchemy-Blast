@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Random Fantasy Loot Generator</title>
+</head>
+<body>
+
+<h1>Random Fantasy Loot Generator</h1>
+<div class="container">
+  <div style="margin-bottom: 20px;">
+    <label for="lootAmountSlider">Loot Amount: <span id="lootAmountValue">1000</span> VRP</label>
+    <div class="loot-controls">
+      <input type="range" id="lootAmountSlider" min="10" max="11000" step="10" value="1000" style="width: 100%;">
+      <div class="loot-controls-row">
+        <button type="button" class="mini-btn" id="lootMinus100" aria-label="Decrease by 100">-100</button>
+        <button type="button" class="mini-btn" id="lootMinus10" aria-label="Decrease by 10">-10</button>
+        <input type="number" id="lootAmountInput" min="10" max="11000" step="10" value="1000" inputmode="numeric" />
+        <button type="button" class="mini-btn" id="lootPlus10" aria-label="Increase by 10">+10</button>
+        <button type="button" class="mini-btn" id="lootPlus100" aria-label="Increase by 100">+100</button>
+      </div>
+      <div class="hint">Tip: use the buttons for fine tuning; the slider moves in 10s.</div>
+    </div>
+  </div>
+  <div style="margin-bottom: 15px;">
+    <label for="craftedItemsCheck">
+      <input type="checkbox" id="craftedItemsCheck"> Include Crafted Items
+    </label>
+  </div>
+  <button id="generateBtn" onclick="generateLoot()">Generate New Loot</button>
+  <div id="resultsCtn" class="results" hidden>
+    <h2>Your Loot Hoard</h2>
+    <div id="goldValueEl"></div>
+    <h3>Items Found:</h3>
+    <div id="itemsColumnsEl" class="items-columns" aria-live="polite"></div>
+  </div>
+  <div id="loadingEl" hidden>Gathering loot...</div>
+</div>
+<div id="itemTooltip" class="tooltip" hidden></div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+  
+  body {
+    font-family: 'Cinzel', serif;
+    background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+    color: #e0d2b4;
+    text-align: left;
+    padding: 20px;
+    margin: 0;
+  }
+  
+  h1, h2, h3 {
+    text-align: center;
+    color: #ffd700;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  }
+  
+  h1 {
+    font-size: 2.5em;
+    margin-bottom: 30px;
+  }
+  
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #3a3a3a;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    border: 1px solid #555;
+  }
+
+  .container.container--wide {
+    max-width: 1080px;
+  }
+
+  .loot-controls {
+    margin-top: 10px;
+  }
+
+  .loot-controls-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  #lootAmountInput {
+    width: 140px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid #666;
+    background: #2c2c2c;
+    color: #e0d2b4;
+    font-family: 'Cinzel', serif;
+    font-size: 1em;
+    text-align: center;
+  }
+
+  .mini-btn {
+    padding: 8px 12px;
+    font-size: 0.95em;
+    margin: 0;
+    display: inline-block;
+  }
+
+  .hint {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 0.9em;
+    color: #a9a9a9;
+  }
+  
+  button {
+    background: linear-gradient(to bottom, #a46b2c 0%, #855723 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1.2em;
+    border-radius: 4px;
+    cursor: pointer;
+    display: block;
+    margin: 20px auto;
+    font-family: 'Cinzel', serif;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  
+  button:hover {
+    background: linear-gradient(to bottom, #c17f34 0%, #a46b2c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+  }
+  
+  button:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  
+  .results {
+    margin-top: 20px;
+    background-color: #333;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #ffd700;
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  ul {
+    list-style-type: none;
+    padding: 0;
+  }
+
+  .items-columns {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .items-col {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  
+  li {
+    padding: 8px 12px;
+    margin: 8px 0;
+    background-color: #444;
+    border-radius: 4px;
+    transition: transform 0.2s;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  li:hover {
+    transform: translateX(5px);
+  }
+  
+  li.legendary {
+    background: linear-gradient(to right, #5e3802, #946b21);
+    border-left: 4px solid #ffd700;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+    color: #fff;
+    font-weight: bold;
+    position: relative;
+    padding-left: 15px;
+  }
+  
+  li.legendary::before {
+    content: "✦";
+    position: absolute;
+    left: 5px;
+    color: #ffd700;
+  }
+  
+  #goldValueEl {
+    font-size: 1.3em;
+    margin: 15px 0;
+    text-align: center;
+    color: #ffd700;
+    text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+  }
+  
+  #loadingEl {
+    text-align: center;
+    font-size: 1.2em;
+    margin: 20px;
+    color: #ffd700;
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+  
+  .item-image {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin-right: 10px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    border: 1px solid #666;
+  }
+  
+  .tooltip {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.9);
+    color: #e0d2b4;
+    border: 1px solid #555;
+    border-radius: 5px;
+    padding: 10px;
+    max-width: 300px;
+    z-index: 100;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+  }
+  
+  .tooltip-title {
+    color: #ffd700;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  
+  .tooltip-property {
+    margin: 3px 0;
+  }
+  
+  .tooltip-property span {
+    color: #a9a9a9;
+  }
+  
+  .tooltip-description {
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .container.container--wide {
+      max-width: 680px;
+    }
+
+    .items-columns {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  const lootAmountSlider = document.getElementById('lootAmountSlider');
+  const lootAmountValue = document.getElementById('lootAmountValue');
+  const lootAmountInput = document.getElementById('lootAmountInput');
+  const lootMinus100 = document.getElementById('lootMinus100');
+  const lootMinus10 = document.getElementById('lootMinus10');
+  const lootPlus10 = document.getElementById('lootPlus10');
+  const lootPlus100 = document.getElementById('lootPlus100');
+  const craftedItemsCheck = document.getElementById('craftedItemsCheck');
+  const generateBtn = document.getElementById('generateBtn');
+  const resultsCtn = document.getElementById('resultsCtn');
+  const goldValueEl = document.getElementById('goldValueEl');
+  const itemsColumnsEl = document.getElementById('itemsColumnsEl');
+  const loadingEl = document.getElementById('loadingEl');
+  const itemTooltip = document.getElementById('itemTooltip');
+  const appContainer = document.querySelector('.container');
+
+  // Define the items with all data
+  let itemsData = [
+    {
+      name: "Adhesive",
+      value: "12 VRP",
+      type: "Ingredient (Essence)",
+      description: "A highly effective, sticky substance with powerful bonding properties, ideal for uniting disparate materials into one cohesive whole.",
+      location: "Greensea Forest, Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/adhesive.png"
+    },
+    {
+      name: "Azure Harvest Blue Moon Ice Cream",
+      value: "250 VRP",
+      type: "Crafted (Food Legendary)",
+      description: "Some say they taste citrus, others swear there are hints of custard and aromatics—and yet still more profess their belief it tastes like the platonic ideal of blue children's modeling clay. All agree it is one of the best iced confections ever created.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Azure%20Harvest%20Blue%20Moon%20Ice%20Cream.png"
+    },
+    {
+      name: "Azure Moon Cream",
+      value: "250 VRP",
+      type: "Ingredient (Legendary)",
+      description: "Legendary cream harvested under a blue moon. Glows with ethereal light.",
+      location: "Greensea Forest",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Azure%20Moon%20Cream.png"
+    },
+    {
+      name: "Barkgum",
+      value: "7 VRP",
+      type: "Ingredient (Botanical)",
+      description: "A sticky and rubbery organic compound refined from the sap of certain trees. Used as a base for products from chewing gum to glue and rubber.",
+      location: "Greensea Forest",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Barkgum.png"
+    },
+    {
+      name: "Berrimaters",
+      value: "5 VRP",
+      type: "Ingredient (Botanical, Food)",
+      description: "Small, round, savory and sweet—these cherry-red delights are awfully fun to eat and pair well with many treats.",
+      location: "Greensea Forest",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Berrimaters.png"
+    },
+    {
+      name: "Birch Syrup",
+      value: "35 VRP",
+      type: "Ingredient (Food, Botanical)",
+      description: "A rare syrup tapped from ancient, enchanted birch trees; each drop resonates with the forest's whispered secrets.",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Birch%20Syrup.bak.png"
+    },
+    {
+      name: "Butter",
+      value: "5 VRP",
+      type: "Crafted (Food)",
+      description: "Smooth, creamy butter, perfect for cooking.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Butter.png"
+    },
+    {
+      name: "Chromatic Platinum",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Metal)",
+      description: "A resplendent metal alloy imbued with shifting prismatic hues, radiating a subtle magical aura.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Chromatic%20Platinum.png"
+    },
+    {
+      name: "Cream",
+      value: "5 VRP",
+      type: "Ingredient (Food)",
+      description: "Fresh dairy cream, essential for making ice cream and other desserts.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Cream.png"
+    },
+    {
+      name: "Darkessence",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Essence)",
+      description: "A mysterious, shadow-infused essence that exudes an aura of hidden power, often employed in dark magical rites.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Darkessence.png"
+    },
+    {
+      name: "Defractor Prism",
+      value: "35 VRP",
+      type: "Ingredient (Rare)",
+      description: "Differentiates magical, material, and chemical processes, allowing for the breakdown of materials into their components.",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Defractor%20Prism.png"
+    },
+    {
+      name: "Distillation of a Night Sky",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Essence)",
+      description: "The essence of a perfect night sky captured in a bottle. Contains stardust and dreams.",
+      location: "Dracespire Mountain Range, Lissome Plains, Greensea Forest, Campus (Extremely Rare)",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Distillation%20of%20a%20Night%20Sky.png"
+    },
+    {
+      name: "Dreamvapor",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Essence)",
+      description: "An ephemeral mist carrying the scents of lavender and lost lullabies, slipping away like a fragment of a fading dream.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Dreamvapor.png"
+    },
+    {
+      name: "Egg",
+      value: "5 VRP",
+      type: "Ingredient (Food)",
+      description: "A common binding agent used in cooking and baking.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Egg.png"
+    },
+    {
+      name: "Flavor Matrix",
+      value: "250 VRP",
+      type: "Ingredient (Legendary)",
+      description: "Made from the distillation of Candy Elemental, this crystallized flavor matrix radically expands the flavor profile of many food items—and can even unlock hidden potential.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/flavor%20matrix.png"
+    },
+    {
+      name: "Fractal Copper",
+      value: "7 VRP",
+      type: "Ingredient (Metal)",
+      description: "A mysterious, ever-fractalizing metal whose intricate patterns appear only under the full moon's light.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Fractal%20Copper.png"
+    },
+    {
+      name: "Flour",
+      value: "5 VRP",
+      type: "Ingredient (Food)",
+      description: "A finely milled powder ground from high-quality grains, known for its versatile binding properties and delicate, neutral flavor.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Flour.png"
+    },
+    {
+      name: "Glimmelectrum",
+      value: "7 VRP",
+      type: "Ingredient (Metal)",
+      description: "A radiant, mysterious alloy that hums with magical energy, capturing and reflecting light in mesmerizing patterns.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Glimmelectrum.png"
+    },
+    {
+      name: "Health Potion",
+      value: "5 VRP",
+      type: "Crafted (Potion)",
+      description: "A basic healing potion that restores vitality.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/healthpotion.png"
+    },
+    {
+      name: "Herb Butter",
+      value: "5 VRP",
+      type: "Crafted (Food)",
+      description: "Butter infused with aromatic herbs.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Herb%20Butter.png"
+    },
+    {
+      name: "Jadicine",
+      value: "12 VRP",
+      type: "Ingredient (Exotic)",
+      description: "A translucent green substance, rumored to be distilled from the tears of a jade dragon, soothing the mind and mending wounds.",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Jadicine.png"
+    },
+    {
+      name: "Liquid Pain",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Food, Essence)",
+      description: "A shifting, blood-red fluid pulsing as though alive, harvested from the shattered hearts of fiends—dangerous, potent, and steeped in dark magic.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Liquid%20Pain.png"
+    },
+    {
+      name: "Lovely Diaper",
+      value: "7 VRP",
+      type: "Crafted (Textile Crafted)",
+      description: "D'awwww! Isn't that sweet. A token meant to show just how much you want to keep someone safe.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Lovely%20Diaper.png"
+    },
+    {
+      name: "Lunar-Dodo Egg",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Food)",
+      description: "An egg from the rare Lunar-Dodo bird. Emits a soft blue glow.",
+      location: "Lissome Plains",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Lunar-Dodo%20Egg.png"
+    },
+    {
+      name: "Bitter Balm",
+      value: "20 VRP",
+      type: "Crafted Item",
+      description: "A pungent salve that creates an unpleasant taste when applied to objects, discouraging chewing or sucking.",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Bitter%20Balm.png"
+    },
+    {
+      name: "Matrix Malachite",
+      value: "35 VRP",
+      type: "Ingredient (Crystal)",
+      description: "A green crystalline material with geometric patterns that resonate with magical energies.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/matrixmalachite.png"
+    },
+    {
+      name: "Magibutter",
+      value: "30 VRP",
+      type: "Crafted (Food, Magical)",
+      description: "Butter infused with magical essence, giving it a faint glow and enhanced flavor. Used in magical cooking.",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Magibutter.png"
+    },
+    {
+      name: "Orichalchite",
+      value: "7 VRP",
+      type: "Ingredient (Metal)",
+      description: "Often called 'orichalcum's ghost,' this peculiar mineral shifts between the material and ethereal realms, evoking lost legends.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Orichalchite.png"
+    },
+    {
+      name: "Petrodistillate",
+      value: "12 VRP",
+      type: "Ingredient (Essence)",
+      description: "A refined, volatile extract from crude oil, known for its flammable characteristics and its use in catalyzing various reactions.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/petrodistillate.png"
+    },
+    {
+      name: "Plastic Sheeting",
+      value: "7 VRP",
+      type: "Crafted (Textile Crafted)",
+      description: "A thin yet durable layer of plastic engineered for protective coverings, waterproofing, and precise industrial applications.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Plastic%20Sheeting.png"
+    },
+    {
+      name: "Plasticizer",
+      value: "12 VRP",
+      type: "Ingredient (Essence)",
+      description: "A transformative substance used to soften and mold plastics, enabling them to be fashioned into flexible forms.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Plasticizer.png"
+    },
+    {
+      name: "Pripa",
+      value: "5 VRP",
+      type: "Ingredient (Plant)",
+      description: "An exotic-looking fruit with swirls of purple and yellow skin and blue-leafed stems, commonly found on the Diaper School plain, with a refreshing flavor reminiscent of citrus and pear.",
+      location: "Greensea Forest",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Pripa.png"
+    },
+    {
+      name: "Prismatic Activator",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Rare)",
+      description: "A dazzling device shimmering with the full spectrum of colors, designed to unlock hidden magical potentials with a decisive spark.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Prismatic%20Activator.png"
+    },
+    {
+      name: "Quiche",
+      value: "5 VRP",
+      type: "Crafted (Food Crafted)",
+      description: "A savory tart filled with a rich blend of ingredients, offering a hearty, delectable treat with artisanal flair.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Quiche.png"
+    },
+    {
+      name: "Robusca",
+      value: "35 VRP",
+      type: "Ingredient (Crystal)",
+      description: "A dense, robust crystalline alloy prized for its exceptional strength and durability, ideal for crafting heavy-duty tools and resilient structures.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Robusca.png"
+    },
+    {
+      name: "Rock Salt",
+      value: "7 VRP",
+      type: "Ingredient (Metal, Food)",
+      description: "A coarse, naturally occurring crystalline salt harvested from ancient deposits. Lends a distinct crunch and subtle brininess to recipes.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Rock_Salt.png"
+    },
+    {
+      name: "Savour Herb",
+      value: "5 VRP",
+      type: "Ingredient (Botanical)",
+      description: "A common botanical with a rich, savory aroma.",
+      location: "Greensea Forest",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Savour%20Herb.png"
+    },
+    {
+      name: "Solvent",
+      value: "12 VRP",
+      type: "Ingredient (Essence)",
+      description: "A volatile liquid compound known for its ability to dissolve and extract substances, essential in various alchemical and industrial processes.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Solvent.png"
+    },
+    {
+      name: "Spring Water",
+      value: "5 VRP",
+      type: "Ingredient (Food)",
+      description: "Pure water drawn from pristine natural springs, enriched with essential minerals to enhance clarity and freshness.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Spring%20Water.png"
+    },
+    {
+      name: "Star Sugar",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Food)",
+      description: "Crystallized sweetness that fell from the stars. Sparkles with cosmic energy.",
+      location: "Dracespire Mountain Range",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Star%20Sugar.png"
+    },
+    {
+      name: "Starsoaked Vanilla",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Botanical, Food, Essence)",
+      description: "Vanilla beans that have been bathed in starlight for a full lunar cycle.",
+      location: "Dracespire Mountain Range",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Starsoaked%20Vanilla.png"
+    },
+    {
+      name: "Starshot Ore",
+      value: "7 VRP",
+      type: "Ingredient (Metal)",
+      description: "A celestial metallic fragment believed to have fallen from the heavens; it glimmers with soft starlight even in utter darkness.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Starshot%20Ore.png"
+    },
+    {
+      name: "Sunset Essence",
+      value: "35 VRP",
+      type: "Ingredient (Rare, Food, Essence)",
+      description: "Captured at the fleeting moment of twilight, this radiant liquid holds the fading light of a dying day, evoking enchanting warmth and mystery.",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Sunset%20Essence.png"
+    },
+    {
+      name: "Sweetleaf",
+      value: "5 VRP",
+      type: "Ingredient (Food, Botanical)",
+      description: "Naturally sweet leaves that add a delicate sweetness without overpowering other flavors.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Sweetleaf.png"
+    },
+    {
+      name: "Tastetanium Crystal",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Metal, Food)",
+      description: "An anomalous crystalline lattice of freestate energy that interacts with ingredients to create new, novel building blocks for taste sensation—while also being incredibly durable.",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Tastetanium%20Crystal.png"
+    },
+    {
+      name: "Turbinado Sugar",
+      value: "250 VRP",
+      type: "Crafted (Food Legendary)",
+      description: "With the awesome gastronomic might of the flavor matrix, even plain white sugar is elevated to godly tiers of taste sensation!",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/TurbonadoSugar.png"
+    },
+    {
+      name: "Touch of Love",
+      value: "250 VRP",
+      type: "Ingredient (Legendary, Exotic, Essence)",
+      description: "The 'most common' of Legendary Ingredients—a staple many can make themselves, yet its ubiquity is a testament to its love-infused magic.",
+      location: "Greensea Forest",
+      rarity: "Legendary",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Touch%20of%20Love.png"
+    },
+    {
+      name: "Vanilla",
+      value: "5 VRP",
+      type: "Ingredient (Food, Botanical, Essence)",
+      description: "A fragrant flavoring extracted from vanilla pods.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Vanilla.png"
+    },
+    {
+      name: "Vanilla Ice Cream",
+      value: "5 VRP",
+      type: "Crafted (Food)",
+      description: "The tried and true classic. Almost no one can mess this up—delicious even when it turns to soup!",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/VanillaIceCream.png"
+    },
+    {
+      name: "Vitalium",
+      value: "35 VRP",
+      type: "Ingredient (Crystal, Exotic)",
+      description: "A shimmering metal imbued with the essence of life, frequently harnessed to empower enchanting constructs and devices.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Vitalium.png"
+    },
+    {
+      name: "Vitalocanum",
+      value: "35 VRP",
+      type: "Ingredient (Crystal, Exotic)",
+      description: "A potent compound derived from Vitalium, renowned for its ability to bridge the gap between vitality and arcane energies.",
+      location: "Dracespire Mountain Range",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Vitalocanum.png"
+    },
+    {
+      name: "White Sugar",
+      value: "5 VRP",
+      type: "Ingredient (Food)",
+      description: "Refined sugar that adds sweetness to any recipe.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/White%20Sugar.png"
+    },
+    {
+      name: "Whipped White Butter",
+      value: "5 VRP",
+      type: "Crafted (Food)",
+      description: "Light and airy butter whipped to perfection. Spreads like a dream.",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Whipped%20White%20Butter.png"
+    },
+    {
+      name: "Yarn",
+      value: "7 VRP",
+      type: "Ingredient (Textile)",
+      description: "Finely spun fiber used in weaving and knitting, prized for its delicate texture and potential enchantments in crafted garments.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/Yarn.png"
+    },
+    // Plains Data Items
+    {
+      name: "Shimmering Dust",
+      value: "1 VRP",
+      type: "Ingredient (Essence)",
+      description: "Can be used as a component for Light or Minor Illusion spells, or to add a subtle sparkle to crafted items.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/shimmeringdust.png"
+    },
+    {
+      name: "Temporal Grass Blade",
+      value: "2 VRP",
+      type: "Ingredient (Botanical)",
+      description: "If chewed, grants advantage on next Wisdom (Perception) check (lasts 1 minute, then becomes regular grass).",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/temporalgrassblade.png"
+    },
+    {
+      name: "Darkling Residue",
+      value: "5 VRP",
+      type: "Ingredient (Essence)",
+      description: "Can be used as a component for Stench Strike or Foul Fragrance spells.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/darklingresidue.png"
+    },
+    {
+      name: "Wild Bee Pollen Sac",
+      value: "3 VRP",
+      type: "Ingredient (Botanical)",
+      description: "Can be consumed as an action to regain 1d4 hit points, once per day.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/wildbeepollensac.png"
+    },
+    {
+      name: "Warped Pebble",
+      value: "1 VRP",
+      type: "Ingredient (Essence)",
+      description: "Can be used as a focus for a Prestidigitation cantrip, or as a trinket; subtly shifts color/temperature.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/warpedpebble.png"
+    },
+    {
+      name: "Petrified Dino Scat",
+      value: "1 VRP",
+      type: "Ingredient (Essence)",
+      description: "Ground into powder: potent fertilizer (doubles crop yield for one planting). Ignited: produces thick, acrid smoke for 1 round.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/petrifieddinoscat.png"
+    },
+    {
+      name: "Whisperweeds Stalk",
+      value: "1 VRP",
+      type: "Ingredient (Botanical)",
+      description: "When snapped, emits a faint, unsettling whisper causing disadvantage on next Wisdom (Perception) check made to hear sounds (lasts 1 round).",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/whisperweedsstalk.png"
+    },
+    {
+      name: "Aether-Wing Feather",
+      value: "10 VRP",
+      type: "Ingredient (Essence)",
+      description: "A feather from an Aether-Wing Finch. Can be used as a component for Misty Step or Blur spells, or to add a shimmering, phased effect to a small object for 1 minute.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/aetherwingfeather.png"
+    },
+    {
+      name: "Chronos-Hare Foot",
+      value: "15 VRP",
+      type: "Ingredient (Essence)",
+      description: "A dried foot from a Chronos-Hare. Once per day, as a bonus action, you can rub it to gain a +2 bonus to your next initiative roll.",
+      location: "Lissome Plains",
+      rarity: "Common",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/chronosharefoot.png"
+    },
+    {
+      name: "Echo Crystal Shard",
+      value: "25 VRP",
+      type: "Ingredient (Crystal)",
+      description: "Holding to ear allows hearing faint, disembodied whispers/echoes of past sounds. Can add a psychic element to illusions.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/echocrystalshard.png"
+    },
+    {
+      name: "Warped Seed Pod",
+      value: "30 VRP",
+      type: "Ingredient (Botanical)",
+      description: "If planted, 50% chance of growing into a normal plant, 50% chance of growing into a slightly mutated version.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/warpedseedpod.png"
+    },
+    {
+      name: "Warforged Carapace Fragment",
+      value: "40 VRP",
+      type: "Ingredient (Metal)",
+      description: "Retains faint abjuration aura. Can be used as a component for defensive spells or to reinforce mundane armor.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/warforgedcarapace.png"
+    },
+    {
+      name: "Jackalope Antler Shard",
+      value: "35 VRP",
+      type: "Ingredient (Essence)",
+      description: "When consumed, grants +10 ft walking speed for 1 minute (once per day).",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/jackalopeantlershard.png"
+    },
+    {
+      name: "Whisper Hound Fang",
+      value: "50 VRP",
+      type: "Ingredient (Essence)",
+      description: "When used as a component in a spell causing the frightened condition, the spell's DC increases by 1.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/whisperhoundfang.png"
+    },
+    {
+      name: "Glimmer-Ghast Essence",
+      value: "60 VRP",
+      type: "Ingredient (Essence)",
+      description: "A viscous, faintly glowing liquid extracted from a Glimmer-Ghast. Can be applied to a weapon as a bonus action; the next hit deals an extra 1d4 radiant damage.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/glimmerghastessence.png"
+    },
+    {
+      name: "Temporal Thistle Bloom",
+      value: "75 VRP",
+      type: "Ingredient (Botanical)",
+      description: "When crushed and inhaled, you can choose to either gain advantage on your next Dexterity saving throw or impose disadvantage on a creature's next Dexterity saving throw.",
+      location: "Lissome Plains",
+      rarity: "Uncommon",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/temporalthistlebloom.png"
+    },
+    {
+      name: "Temporal Bloom",
+      value: "150 VRP",
+      type: "Ingredient (Botanical)",
+      description: "When consumed, grants advantage on one attack roll, ability check, or saving throw within the next minute (once per long rest). Withers after use.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/temporalbloom.png"
+    },
+    {
+      name: "Planar Tear Dust",
+      value: "180 VRP",
+      type: "Ingredient (Essence)",
+      description: "If thrown, creates a momentary Blur effect on a single target, or causes a 5-ft radius area to become difficult terrain.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/planarteardust.png"
+    },
+    {
+      name: "Umbral Weave Fragment",
+      value: "200 VRP",
+      type: "Ingredient (Essence)",
+      description: "Powerful component for necrotic/fear-based spells, or imbues a weapon with 1d4 necrotic damage for one attack.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/umbralweavefragment.png"
+    },
+    {
+      name: "Temporal Stag Velvet",
+      value: "250 VRP",
+      type: "Ingredient (Essence)",
+      description: "If worn, grants advantage on initiative rolls for 1 hour (once per long rest).",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/temporalstagvelvet.png"
+    },
+    {
+      name: "Megafaunal Bunny Paw",
+      value: "300 VRP",
+      type: "Ingredient (Essence)",
+      description: "When consumed (e.g., as stew), grants advantage on Strength (Athletics) checks made to jump for 1 hour.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/megafaunalbunnypaw.png"
+    },
+    {
+      name: "Warden's Core Shard",
+      value: "350 VRP",
+      type: "Ingredient (Crystal)",
+      description: "A fragment of a Planar Warden's core. Can be used as a component for Dimensional Anchor or Banishment spells, or to stabilize a minor planar anomaly.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/warden'scoreshard.png"
+    },
+    {
+      name: "Psychic Bloom Spore",
+      value: "400 VRP",
+      type: "Ingredient (Essence)",
+      description: "A large, pulsating spore from a Psychic Bloom. When crushed, all creatures in a 10-foot radius must succeed on a DC 13 Wisdom saving throw or be frightened until the end of their next turn.",
+      location: "Lissome Plains",
+      rarity: "Rare",
+      image: "https://owlcan.github.io/DSInteractiveHandbook/src/assets/images/psychicbloomspore.png"
+    }
+  ];
+  
+  // Function to get a random integer between min and max (inclusive)
+  function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  
+  // Function to get gold value based on the slider
+  function getRandomGoldValue() {
+    const sliderValue = parseInt(lootAmountSlider.value);
+    // Add some randomness to the gold value, between 80% and 120% of the slider value
+    const variation = 0.8 + (Math.random() * 0.4);
+    return Math.round(sliderValue * variation);
+  }
+
+  function clampNumber(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function updateLootAmountUI(nextValue) {
+    const min = parseInt(lootAmountSlider.min);
+    const max = parseInt(lootAmountSlider.max);
+    const clamped = clampNumber(nextValue, min, max);
+
+    lootAmountSlider.value = String(clamped);
+    lootAmountInput.value = String(clamped);
+    lootAmountValue.textContent = String(clamped);
+  }
+
+  function adjustLootAmount(delta) {
+    updateLootAmountUI(parseInt(lootAmountSlider.value) + delta);
+  }
+
+  function renderItemsIntoColumns(selectedItems) {
+    const itemCount = selectedItems.length;
+    const columnCount = Math.min(4, Math.max(1, Math.ceil(itemCount / 9)));
+
+    // Widen the app when we have multiple columns
+    if (columnCount > 1) {
+      appContainer.classList.add('container--wide');
+    } else {
+      appContainer.classList.remove('container--wide');
+    }
+
+    itemsColumnsEl.innerHTML = '';
+
+    const columns = [];
+    for (let i = 0; i < columnCount; i++) {
+      const ul = document.createElement('ul');
+      ul.className = 'items-col';
+      columns.push(ul);
+      itemsColumnsEl.appendChild(ul);
+    }
+
+    // Evenly distribute items across columns; assign any remainder to the *ends* first.
+    // Example (34 items, 4 cols): base=8 remainder=2 => 9,8,8,9.
+    const baseSize = Math.floor(itemCount / columnCount);
+    let remainder = itemCount % columnCount;
+    const colSizes = new Array(columnCount).fill(baseSize);
+
+    // Order: right end, left end, then move inward.
+    const endFirstOrder = [];
+    let left = 0;
+    let right = columnCount - 1;
+    while (left <= right) {
+      endFirstOrder.push(right);
+      if (left !== right) endFirstOrder.push(left);
+      left += 1;
+      right -= 1;
+    }
+
+    for (let i = 0; i < endFirstOrder.length && remainder > 0; i++) {
+      colSizes[endFirstOrder[i]] += 1;
+      remainder -= 1;
+    }
+
+    let colIndex = 0;
+    let colUsed = 0;
+    selectedItems.forEach((item) => {
+      const isLegendary = item.rarity === 'Legendary' || item.rarity === 'Artifact';
+      const li = document.createElement('li');
+
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.name;
+      img.className = 'item-image';
+      li.appendChild(img);
+
+      const span = document.createElement('span');
+      span.textContent = `${item.name} (${item.value})`;
+      li.appendChild(span);
+
+      if (isLegendary) {
+        li.classList.add('legendary');
+      }
+
+      li.addEventListener('mouseenter', (e) => showItemTooltip(e, item));
+      li.addEventListener('mouseleave', hideItemTooltip);
+
+      columns[colIndex].appendChild(li);
+      colUsed += 1;
+
+      if (colUsed >= colSizes[colIndex] && colIndex < columnCount - 1) {
+        colIndex += 1;
+        colUsed = 0;
+      }
+    });
+  }
+  
+  // Function to generate random loot
+  function generateLoot() {
+    // Show loading state
+    generateBtn.disabled = true;
+    resultsCtn.hidden = true;
+    loadingEl.hidden = false;
+    
+    // Clear previous results
+    itemsColumnsEl.innerHTML = '';
+    
+    // Use setTimeout to allow the loading state to render
+    setTimeout(() => {
+      // Generate random gold value based on slider (reduced to ensure items make up majority)
+      const goldValue = Math.round(getRandomGoldValue() * 0.3); // Gold is only 30% of total value
+      goldValueEl.innerHTML = `Gold and Jewels Value: ${goldValue} VRP`;
+      
+      // Generate random items based on slider value
+      const sliderValue = parseInt(lootAmountSlider.value);
+      const targetItemValue = sliderValue - goldValue; // Items should make up the remaining 70%
+      const selectedItems = selectRandomItemsByValue(targetItemValue);
+      
+      // Display items in 1-4 columns (~9 items per column)
+      renderItemsIntoColumns(selectedItems);
+      
+      // Show results
+      generateBtn.disabled = false;
+      resultsCtn.hidden = false;
+      loadingEl.hidden = true;
+    }, 600);
+  }
+  
+  // Function to select random items by target value (instead of count)
+  function selectRandomItemsByValue(targetValue) {
+    const selectedItems = [];
+    let currentValue = 0;
+    
+    // Filter items based on settings
+    let availableItems = itemsData.filter(item => {
+      // Filter out priceless items
+      if (item.value === "Priceless") return false;
+      
+      // Filter out crafted items unless checkbox is checked
+      if (!craftedItemsCheck.checked && item.type.toLowerCase().includes("crafted")) return false;
+      
+      return true;
+    });
+    
+    // Group by rarity
+    const availableLegendary = availableItems.filter(item => item.rarity === "Legendary");
+    const availableRare = availableItems.filter(item => item.rarity === "Rare");
+    const availableUncommon = availableItems.filter(item => item.rarity === "Uncommon");
+    const availableCommon = availableItems.filter(item => item.rarity === "Common");
+    
+    // Continue adding items until we reach or exceed target value
+    while (currentValue < targetValue && availableItems.length > 0) {
+      let item;
+      
+      // Determine rarity based on target value progress
+      const progress = currentValue / targetValue;
+      let rand = Math.random();
+      
+      if (progress < 0.3 && availableLegendary.length > 0 && Math.random() < 0.1) {
+        // 10% chance for legendary early on
+        const randomIndex = getRandomInt(0, availableLegendary.length - 1);
+        item = availableLegendary[randomIndex];
+        availableLegendary.splice(randomIndex, 1);
+        availableItems = availableItems.filter(i => i !== item);
+      } else if (progress < 0.6 && availableRare.length > 0 && Math.random() < 0.2) {
+        // 20% chance for rare in middle
+        const randomIndex = getRandomInt(0, availableRare.length - 1);
+        item = availableRare[randomIndex];
+        availableRare.splice(randomIndex, 1);
+        availableItems = availableItems.filter(i => i !== item);
+      } else if (progress < 0.8 && availableUncommon.length > 0 && Math.random() < 0.4) {
+        // 40% chance for uncommon
+        const randomIndex = getRandomInt(0, availableUncommon.length - 1);
+        item = availableUncommon[randomIndex];
+        availableUncommon.splice(randomIndex, 1);
+        availableItems = availableItems.filter(i => i !== item);
+      } else {
+        // Default to common items
+        if (availableCommon.length === 0) {
+          // If no common items left, pick from remaining
+          const randomIndex = getRandomInt(0, availableItems.length - 1);
+          item = availableItems[randomIndex];
+          availableItems.splice(randomIndex, 1);
+        } else {
+          const randomIndex = getRandomInt(0, availableCommon.length - 1);
+          item = availableCommon[randomIndex];
+          availableCommon.splice(randomIndex, 1);
+          availableItems = availableItems.filter(i => i !== item);
+        }
+      }
+      
+      if (item) {
+        selectedItems.push(item);
+        currentValue += parseInt(item.value);
+      }
+    }
+    
+    // Shuffle the results to mix different rarity items
+    return shuffle(selectedItems);
+  }
+  
+  // Function to show item tooltip
+  function showItemTooltip(event, item) {
+    const tooltip = itemTooltip;
+    
+    // Build tooltip content
+    let tooltipContent = `
+      <div class="tooltip-title">${item.name}</div>
+      <div class="tooltip-property">Value: <span>${item.value}</span></div>
+      <div class="tooltip-property">Type: <span>${item.type}</span></div>
+      <div class="tooltip-property">Rarity: <span>${item.rarity}</span></div>
+    `;
+    
+    if (item.location) {
+      tooltipContent += `<div class="tooltip-property">Location: <span>${item.location}</span></div>`;
+    }
+    
+    tooltipContent += `<div class="tooltip-description">${item.description}</div>`;
+    
+    // Set tooltip content and position
+    tooltip.innerHTML = tooltipContent;
+    tooltip.hidden = false;
+    
+    // Position tooltip near the cursor
+    const x = event.clientX + 10;
+    const y = event.clientY + 10;
+    
+    // Adjust position if tooltip would go off-screen
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    
+    if (x + tooltipRect.width > windowWidth) {
+      tooltip.style.left = (windowWidth - tooltipRect.width - 10) + 'px';
+    } else {
+      tooltip.style.left = x + 'px';
+    }
+    
+    if (y + tooltipRect.height > windowHeight) {
+      tooltip.style.top = (windowHeight - tooltipRect.height - 10) + 'px';
+    } else {
+      tooltip.style.top = y + 'px';
+    }
+  }
+  
+  // Function to hide item tooltip
+  function hideItemTooltip() {
+    itemTooltip.hidden = true;
+  }
+  
+  // Function to shuffle an array (Fisher-Yates algorithm)
+  function shuffle(array) {
+    let currentIndex = array.length;
+    let temporaryValue, randomIndex;
+    
+    while (currentIndex !== 0) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex -= 1;
+      
+      temporaryValue = array[currentIndex];
+      array[currentIndex] = array[randomIndex];
+      array[randomIndex] = temporaryValue;
+    }
+    
+    return array;
+  }
+  
+  // Add event listener for the loot amount slider
+  lootAmountSlider.addEventListener('input', function() {
+    updateLootAmountUI(parseInt(this.value));
+  });
+
+  lootAmountInput.addEventListener('input', function() {
+    const parsed = parseInt(this.value);
+    if (!Number.isFinite(parsed)) return;
+    updateLootAmountUI(parsed);
+  });
+
+  lootMinus100.addEventListener('click', () => adjustLootAmount(-100));
+  lootMinus10.addEventListener('click', () => adjustLootAmount(-10));
+  lootPlus10.addEventListener('click', () => adjustLootAmount(10));
+  lootPlus100.addEventListener('click', () => adjustLootAmount(100));
+  
+  // Generate loot on page load
+  updateLootAmountUI(parseInt(lootAmountSlider.value));
+  generateLoot();
+</script>
+
+</body>
+</html>

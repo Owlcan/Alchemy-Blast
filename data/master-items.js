@@ -21,7 +21,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Azure Moon Cream.png'
+        imagePath: 'assets/images/Azure Moon Cream.webp'
     },
     {
         internalId: 2,
@@ -30,7 +30,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'food',
         source: 'multiple',
-        imagePath: 'assets/images/Cream.png'
+        imagePath: 'assets/images/Cream.webp'
     },
     {
         internalId: 3,
@@ -39,7 +39,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'crystal',
         source: 'ingredients',
-        imagePath: 'assets/images/crystals/crystal1.png'
+        imagePath: 'assets/images/crystals/crystal1.webp'
     },
     {
         internalId: 4,
@@ -48,7 +48,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'food',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Egg.png'
+        imagePath: 'assets/images/Egg.webp'
     },
     {
         internalId: 5,
@@ -57,7 +57,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'essence',
         source: 'ingredients',
-        imagePath: 'assets/images/essences/essence1.png'
+        imagePath: 'assets/images/essences/essence1.webp'
     },
     {
         internalId: 6,
@@ -66,7 +66,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'herb',
         source: 'ingredients',
-        imagePath: 'assets/images/herbs/herb1.png'
+        imagePath: 'assets/images/herbs/herb1.webp'
     },
     {
         internalId: 7,
@@ -75,7 +75,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ingredients',
-        imagePath: 'assets/images/legendary/legendary1.png'
+        imagePath: 'assets/images/legendary/legendary1.webp'
     },
     {
         internalId: 8,
@@ -84,7 +84,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Lunar-Dodo Egg.png'
+        imagePath: 'assets/images/Lunar-Dodo Egg.webp'
     },
     {
         internalId: 9,
@@ -93,7 +93,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'metal',
         source: 'ingredients',
-        imagePath: 'assets/images/metals/metal1.png'
+        imagePath: 'assets/images/metals/metal1.webp'
     },
     {
         internalId: 10,
@@ -102,7 +102,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Distillation of a Night Sky.png'
+        imagePath: 'assets/images/Distillation of a Night Sky.webp'
     },
     {
         internalId: 11,
@@ -111,7 +111,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'crystal',
         source: 'ingredients',
-        imagePath: 'assets/images/crystals/rock-salt.png'
+        imagePath: 'assets/images/crystals/rock-salt.webp'
     },
     {
         internalId: 12,
@@ -120,7 +120,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'herb',
         source: 'ingredients',
-        imagePath: 'assets/images/herbs/Savour Herb.png'
+        imagePath: 'assets/images/herbs/Savour Herb.webp'
     },
     {
         internalId: 13,
@@ -129,7 +129,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Star Sugar.png'
+        imagePath: 'assets/images/Star Sugar.webp'
     },
     {
         internalId: 14,
@@ -138,7 +138,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Starsoaked Vanilla.png'
+        imagePath: 'assets/images/Starsoaked Vanilla.webp'
     },
     {
         internalId: 15,
@@ -147,7 +147,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'food',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/White Sugar.png'
+        imagePath: 'assets/images/White Sugar.webp'
     },
     {
         internalId: 16,
@@ -156,7 +156,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'botanical',
         source: 'ice-cream-ingredients',
-        imagePath: 'assets/images/Vanilla.png'
+        imagePath: 'assets/images/Vanilla.webp'
     },
     
     // New ingredients from newstuff.txt
@@ -167,7 +167,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'textile',
         source: 'newstuff',
-        imagePath: 'assets/images/Yarn.png'
+        imagePath: 'assets/images/Yarn.webp'
     },
     {
         internalId: 18,
@@ -176,7 +176,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'legendary reagent',
         source: 'newstuff',
-        imagePath: 'assets/images/Darkessence.png'
+        imagePath: 'assets/images/Darkessence.webp'
     },
     {
         internalId: 19,
@@ -185,7 +185,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'essence',
         source: 'newstuff',
-        imagePath: 'assets/images/Plasticizer.png'
+        imagePath: 'assets/images/Plasticizer.webp'
     },
     {
         internalId: 20,
@@ -194,7 +194,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'crystal exotic',
         source: 'newstuff',
-        imagePath: 'assets/images/Vitalium.png'
+        imagePath: 'assets/images/Vitalium.webp'
     },
     {
         internalId: 21,
@@ -203,7 +203,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'crystal exotic',
         source: 'newstuff',
-        imagePath: 'assets/images/Vitalocanum.png'
+        imagePath: 'assets/images/Vitalocanum.webp'
     },
     {
         internalId: 22,
@@ -212,7 +212,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'essence',
         source: 'newstuff',
-        imagePath: 'assets/images/Adhesive.png'
+        imagePath: 'assets/images/Adhesive.webp'
     },
     {
         internalId: 23,
@@ -221,7 +221,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'textile crafted',
         source: 'newstuff',
-        imagePath: 'assets/images/Cotton Fluff.png'
+        imagePath: 'assets/images/Cotton Fluff.webp'
     },
     {
         internalId: 24,
@@ -230,7 +230,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'essence',
         source: 'newstuff',
-        imagePath: 'assets/images/Petrodistillate.png'
+        imagePath: 'assets/images/Petrodistillate.webp'
     },
     {
         internalId: 25,
@@ -239,7 +239,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'crystal',
         source: 'newstuff',
-        imagePath: 'assets/images/Robusca.png'
+        imagePath: 'assets/images/Robusca.webp'
     },
     {
         internalId: 26,
@@ -248,7 +248,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'essence',
         source: 'newstuff',
-        imagePath: 'assets/images/Solvent.png'
+        imagePath: 'assets/images/Solvent.webp'
     },
     {
         internalId: 27,
@@ -257,7 +257,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'botanical',
         source: 'newstuff',
-        imagePath: 'assets/images/Barkgum.png'
+        imagePath: 'assets/images/Barkgum.webp'
     },
     {
         internalId: 28,
@@ -266,7 +266,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'botanical',
         source: 'newstuff',
-        imagePath: 'assets/images/Berrimaters.png'
+        imagePath: 'assets/images/Berrimaters.webp'
     },
     {
         internalId: 29,
@@ -275,7 +275,7 @@ const masterItemsList = [
         type: 'ingredient',
         category: 'exotic',
         source: 'newstuff',
-        imagePath: 'assets/images/Touch of Love.png'
+        imagePath: 'assets/images/Touch of Love.webp'
     },
 
     // === CRAFTED ITEMS ===
@@ -287,7 +287,7 @@ const masterItemsList = [
         category: 'food legendary',
         recipe: ['cream', 'crystal1', 'essence1', 'legendary1'],
         source: 'recipes',
-        imagePath: 'assets/images/food/azure-ice-cream.png'
+        imagePath: 'assets/images/food/azure-ice-cream.webp'
     },
     {
         internalId: 102,
@@ -297,7 +297,7 @@ const masterItemsList = [
         category: 'food',
         recipe: ['cream', 'rock-salt'],
         source: 'recipes',
-        imagePath: 'assets/images/food/butter.png'
+        imagePath: 'assets/images/food/butter.webp'
     },
     {
         internalId: 103,
@@ -307,7 +307,7 @@ const masterItemsList = [
         category: 'potion',
         recipe: ['herb1', 'crystal1'],
         source: 'recipes',
-        imagePath: 'assets/images/potions/health-potion.png'
+        imagePath: 'assets/images/potions/health-potion.webp'
     },
     {
         internalId: 104,
@@ -317,7 +317,7 @@ const masterItemsList = [
         category: 'food',
         recipe: ['cream', 'rock-salt', 'savour-herb'],
         source: 'recipes',
-        imagePath: 'assets/images/food/herb-butter.png'
+        imagePath: 'assets/images/food/herb-butter.webp'
     },
     {
         internalId: 105,
@@ -327,7 +327,7 @@ const masterItemsList = [
         category: 'food legendary',
         recipe: ['crystal1', 'essence1', 'legendary1'],
         source: 'recipes',
-        imagePath: 'assets/images/food/turbinado-sugar.png'
+        imagePath: 'assets/images/food/turbinado-sugar.webp'
     },
     {
         internalId: 106,
@@ -337,7 +337,7 @@ const masterItemsList = [
         category: 'food',
         recipe: ['cream', 'crystal1', 'essence1'],
         source: 'recipes',
-        imagePath: 'assets/images/food/vanilla-ice-cream.png'
+        imagePath: 'assets/images/food/vanilla-ice-cream.webp'
     },
     
     // New crafted items from newstuff.txt
@@ -349,7 +349,7 @@ const masterItemsList = [
         category: 'textile crafted',
         recipe: ['plasticizer', 'petrodistillate'],
         source: 'newstuff',
-        imagePath: 'assets/images/Plastic Sheeting.png'
+        imagePath: 'assets/images/Plastic Sheeting.webp'
     },
     {
         internalId: 108,
@@ -359,7 +359,7 @@ const masterItemsList = [
         category: 'crafted other',
         recipe: ['barkgum', 'plasticizer', 'solvent'],
         source: 'newstuff',
-        imagePath: 'assets/images/Adhesive.png'
+        imagePath: 'assets/images/Adhesive.webp'
     },
     {
         internalId: 109,
@@ -369,7 +369,7 @@ const masterItemsList = [
         category: 'textile crafted',
         recipe: ['plastic-sheeting', 'adhesive', 'cotton-fluff'],
         source: 'newstuff',
-        imagePath: 'assets/images/diaper.png'
+        imagePath: 'assets/images/diaper.webp'
     },
     {
         internalId: 110,
@@ -380,7 +380,7 @@ const masterItemsList = [
         recipe: ['plastic-sheeting', 'adhesive', 'cotton-fluff', 'touch-of-love'],
         exoticIngredient: 'touch-of-love',
         source: 'newstuff',
-        imagePath: 'assets/images/diaper.png'
+        imagePath: 'assets/images/diaper.webp'
     },
     {
         internalId: 111,
@@ -389,7 +389,7 @@ const masterItemsList = [
         type: 'crafted',
         category: 'food crafted',
         source: 'newstuff',
-        imagePath: 'assets/images/Quiche.png'
+        imagePath: 'assets/images/Quiche.webp'
     }
 ];
 

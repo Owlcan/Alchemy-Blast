@@ -10,26 +10,26 @@ class MonsterLogic {
         this.game = game;
          this.characterSprites = {
             dere: {
-                select: 'assets/images/darklings/dereharacterselect.png',
-                left: 'assets/images/darklings/dereleft.png',
-                right: 'assets/images/darklings/dereright.png',
+                select: 'assets/images/darklings/dereharacterselect.webp',
+                left: 'assets/images/darklings/dereleft.webp',
+                right: 'assets/images/darklings/dereright.webp',
                 shots: [
-                    'assets/images/darklings/shot1.png',
-                    'assets/images/darklings/shot1a.png',
-                    'assets/images/darklings/shot1b.png'
+                    'assets/images/darklings/shot1.webp',
+                    'assets/images/darklings/shot1a.webp',
+                    'assets/images/darklings/shot1b.webp'
                 ],
-                gameover: 'assets/images/darklings/deregameover.png'  // Add this line
+                gameover: 'assets/images/darklings/deregameover.webp'  // Add this line
             },
             aliza: {
-                select: 'assets/images/darklings/alizacharacterselect.png',
-                left: 'assets/images/darklings/alizaleft.png',
-                right: 'assets/images/darklings/alizaright.png',
+                select: 'assets/images/darklings/alizacharacterselect.webp',
+                left: 'assets/images/darklings/alizaleft.webp',
+                right: 'assets/images/darklings/alizaright.webp',
                 shots: [
-                    'assets/images/darklings/alizashot1.png', // Largest shot
-                    'assets/images/darklings/alizashot2.png', // Alternates between extra large/large
-                    'assets/images/darklings/alizashot3.png'  // Between shot2 and shot1 in size 
+                    'assets/images/darklings/alizashot1.webp', // Largest shot
+                    'assets/images/darklings/alizashot2.webp', // Alternates between extra large/large
+                    'assets/images/darklings/alizashot3.webp'  // Between shot2 and shot1 in size 
                 ],
-                gameover: 'assets/images/darklings/alizagameover.png'
+                gameover: 'assets/images/darklings/alizagameover.webp'
             }
         };
     }

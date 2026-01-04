@@ -5,7 +5,7 @@ const ingredients = [
         name: 'Cream',
         description: 'Fresh dairy cream, essential for making ice cream and other desserts.',
         category: 'food',
-        image: 'Cream.png',
+        image: 'Cream.webp',
         color: '#fff5e6'
     },
     {
@@ -13,7 +13,7 @@ const ingredients = [
         name: 'White Sugar',
         description: 'Refined sugar that adds sweetness to any recipe.',
         category: 'food',
-        image: 'White Sugar.png',
+        image: 'White Sugar.webp',
         color: '#ffffff'
     },
     {
@@ -21,7 +21,7 @@ const ingredients = [
         name: 'Egg',
         description: 'A common binding agent used in cooking and baking.',
         category: 'food',
-        image: 'Egg.png',
+        image: 'Egg.webp',
         color: '#ffe0b3'
     },
     {
@@ -29,7 +29,7 @@ const ingredients = [
         name: 'Vanilla',
         description: 'A fragrant flavoring extracted from vanilla pods.',
         category: 'botanical',
-        image: 'Vanilla.png',
+        image: 'Vanilla.webp',
         color: '#f5e3c4'
     },
     
@@ -39,7 +39,7 @@ const ingredients = [
         name: 'Azure Moon Cream',
         description: 'Legendary cream harvested under a blue moon. Glows with ethereal light.',
         category: 'legendary',
-        image: 'Azure Moon Cream.png',
+        image: 'Azure Moon Cream.webp',
         color: '#8eb8e5'
     },
     {
@@ -47,7 +47,7 @@ const ingredients = [
         name: 'Star Sugar',
         description: 'Crystallized sweetness that fell from the stars. Sparkles with cosmic energy.',
         category: 'legendary',
-        image: 'Star Sugar.png',
+        image: 'Star Sugar.webp',
         color: '#e0e0ff'
     },
     {
@@ -55,7 +55,7 @@ const ingredients = [
         name: 'Lunar-Dodo Egg',
         description: 'An egg from the rare Lunar-Dodo bird. Emits a soft blue glow.',
         category: 'legendary',
-        image: 'Lunar-Dodo Egg.png',
+        image: 'Lunar-Dodo Egg.webp',
         color: '#c4d8f5'
     },
     {
@@ -63,7 +63,7 @@ const ingredients = [
         name: 'Starsoaked Vanilla',
         description: 'Vanilla beans that have been bathed in starlight for a full lunar cycle.',
         category: 'legendary',
-        image: 'Starsoaked Vanilla.png',
+        image: 'Starsoaked Vanilla.webp',
         color: '#d2c4f5'
     },
     {
@@ -71,7 +71,7 @@ const ingredients = [
         name: 'Distillation of a Night Sky',
         description: 'The essence of a perfect night sky captured in a bottle. Contains stardust and dreams.',
         category: 'legendary',
-        image: 'Distillation of a Night Sky.png',
+        image: 'Distillation of a Night Sky.webp',
         color: '#0a1a3f'
     }
 ];

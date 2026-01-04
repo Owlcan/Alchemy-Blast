@@ -8,7 +8,7 @@ const recipes = [
             name: 'Vanilla Ice Cream',
             description: 'The tried and true classic. Almost no one can mess this up- delicious even when it turns to soup!',
             effects: 'Restores 6HP, 8 if savored during a short rest.',
-            image: 'Vanilla Ice Cream.png'
+            image: 'Vanilla Ice Cream.webp'
         }
     },
     {
@@ -20,7 +20,7 @@ const recipes = [
             name: 'Azure Harvest Blue Moon Ice Cream',
             description: 'Some say they taste citrus, others swear there are hints of custard and aromatics- and yet still more profess their belief it tastes like the platonic ideal of blue children\'s modelling clay- all of them agree it is one of the best iced confections ever created.',
             effects: 'Resistance to fire for one dungeon or expedition. When consumed on expedition, you instantly succeed 2 of the required checks for completion. When consumed it restores 12HP and cures all non-magical diseases and afflictions.',
-            image: 'Azure Harvest Blue Moon Ice Cream.png'
+            image: 'Azure Harvest Blue Moon Ice Cream.webp'
         }
     }
 ];

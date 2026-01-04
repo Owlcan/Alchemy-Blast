@@ -6,15 +6,21 @@
     <title>Crafting Tools</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/tooltip.css">
+    <link rel="stylesheet" href="assets/css/expedition.css">
 </head>
 <body>
     <div class="crafting-app">
         <header>
-            <h1>Crafting Tools</h1>
+            <h1>Alchemy Explorer</h1>
+            <p id="tagline">Kiki Calls It 'Slappy Pots!'</p>
             <div class="nav-buttons">
                 <button id="compendium-btn" class="fancy-button">Compendium</button>
                 <button id="recipe-book-btn" class="fancy-button">Recipe Book</button>
-                <button id="expedition-btn" class="fancy-button">Expedition</button>
+                <button id="expedition-btn" class="fancy-button">Zone Patrol</button>
+                <button id="logbook-btn" class="fancy-button">Logbook</button>
+                <button id="export-save-btn" class="fancy-button">Export Save</button>
+                <button id="import-save-btn" class="fancy-button">Load Save</button>
+                <button id="upload-bundle-btn" class="fancy-button">Upload Bundle</button>
             </div>
         </header>
         
@@ -30,11 +36,10 @@
                     <div id="channel-c-d" class="channel horizontal"></div>
                     <div id="slot-d" class="ingredient-slot" data-position="d"></div>
                     <div id="slot-e" class="ingredient-slot exotic-slot" data-position="e"></div>
+                    <div class="brew-button-container">
+                        <img id="brew-btn" src="assets/images/button1a.webp" alt="Craft">
+                    </div>
                     <div id="result-chamber"></div>
-                </div>
-                
-                <div class="brew-button-container">
-                    <img id="brew-btn" src="assets/images/button1a.png" alt="Craft">
                 </div>
             </div>
             
@@ -86,7 +91,7 @@
                         <h3 id="result-name"></h3>
                         <p id="result-description"></p>
                         <p><strong>Effects:</strong> <span id="result-effects"></span></p>
-                        <p id="crafted-count" style="display: none;"></p>
+                        <p id="crafted-count"></p>
                     </div>
                 </div>
                 <button id="collect-btn">Collect</button>
@@ -100,17 +105,67 @@
                 <div class="recipe-book-items"></div>
             </div>
         </div>
-        
+
+        <!-- Use Crafted Item Modal -->
+        <div id="use-crafted-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Use Crafted Item</h2>
+                <div class="result-details">
+                    <div class="result-image-container">
+                        <img id="use-crafted-image" src="" alt="Crafted item">
+                    </div>
+                    <div class="result-text">
+                        <h3 id="use-crafted-name"></h3>
+                        <p id="use-crafted-description"></p>
+                        <p><strong>Available:</strong> <span id="use-crafted-available">0</span></p>
+                        <label for="use-crafted-amount"><strong>Amount to use</strong></label>
+                        <input id="use-crafted-amount" type="number" min="1" value="1" />
+                    </div>
+                </div>
+                <div class="use-crafted-actions">
+                    <button id="use-crafted-confirm" class="fancy-button">Use</button>
+                    <button id="use-crafted-cancel" class="fancy-button">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="logbook-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Logbook</h2>
+                <div class="logbook-controls">
+                    <button id="logbook-refresh-btn" class="fancy-button">Refresh</button>
+                    <button id="logbook-clear-btn" class="fancy-button">Clear</button>
+                    <div class="logbook-help">Tracks Zone Patrol rewards + first-time crafts.</div>
+                </div>
+                <div id="logbook-entries" class="logbook-entries"></div>
+            </div>
+        </div>
+
+        <!-- Dev Reset Modal (hidden gesture: E E A A B + Craft) -->
+        <div id="dev-reset-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Dev Reset</h2>
+                <p>This will wipe your local save data and restart with the fresh starter inventory.</p>
+                <div class="use-crafted-actions">
+                    <button id="dev-reset-confirm" class="fancy-button">Yes</button>
+                    <button id="dev-reset-cancel" class="fancy-button">No</button>
+                </div>
+            </div>
+        </div>
+
         <div id="expedition-modal" class="modal">
             <div class="modal-content expedition-content">
                 <span class="close">&times;</span>
-                
+
                 <!-- Level Select Screen -->
                 <div id="expedition-level-select">
-                    <h2>Expeditions</h2>
+                    <h2>Zone Patrol</h2>
                     <div class="level-list">
                         <div class="level-thumbnail">
-                            <img src="assets/images/darklings/lissomeplainsthumb.png" alt="Lissome Plains">
+                            <img src="assets/images/darklings/lissomeplainsthumb.webp" alt="Lissome Plains">
                             <div class="level-info">
                                 <h3>Lissome Plains</h3>
                                 <p>A peaceful meadow overrun by mischievous darklings. Clear them out to gather rare ingredients.</p>
@@ -124,47 +179,6 @@
             </div>
         </div>
 
-        <style>
-            .expedition-content {
-                background-color: #333;
-                padding: 20px;
-                max-width: 850px;
-                width: 95%;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                border: 4px solid #555;
-                border-radius: 8px;
-            }
-
-            .expedition-content h2 {
-                color: #fff;
-                text-align: center;
-                margin: 10px 0 20px 0;
-                text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-            }
-
-            #expedition-container {
-                width: 800px;
-                height: 600px;
-                position: relative;
-                box-sizing: border-box;
-                background-color: #222;
-                border: 2px solid #555;
-                border-radius: 5px;
-                overflow: hidden;
-            }
-
-            #expedition-container canvas {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
-            }
-        </style>
-
         <!-- Load game components FIRST -->
         <script src="assets/js/expedition/monster_logic.js"></script>
         <script src="assets/js/expedition/expeditionapp.js"></script>
@@ -174,6 +188,8 @@
         <script src="recipes.js"></script>
         
         <!-- Then load the main application -->
+        <script src="assets/js/logbook.js"></script>
+        <script src="assets/js/logbook_ui.js"></script>
         <script src="app.js"></script>
         
         <!-- Load debug utilities last -->
@@ -190,7 +206,7 @@
     <audio id="success-sound" src="assets/sounds/success.wav" preload="auto"></audio>
     <audio id="fail-sound" src="assets/sounds/fail.mp3" preload="auto"></audio>
     <audio id="slot-sound" src="assets/sounds/set.mp3" preload="auto"></audio>
-    
+
     <!-- Expedition game audio -->
     <audio id="shoot-sound" src="assets/sounds/shoot.wav" preload="auto"></audio>
     <audio id="hit1-sound" src="assets/sounds/hit1.wav" preload="auto"></audio>
@@ -204,7 +220,7 @@
     <audio id="spellfire1-sound" src="assets/sounds/spellfire1.mp3" preload="auto"></audio>
     <audio id="spellfire2-sound" src="assets/sounds/spellfire2.mp3" preload="auto"></audio>
     <audio id="spellfire3-sound" src="assets/sounds/spellfire3.mp3" preload="auto"></audio>
-    
+
     <!-- Aliza's audio elements -->
     <audio id="aliza-hit1-sound" src="assets/sounds/alizahit1.wav" preload="auto"></audio>
     <audio id="aliza-hit2-sound" src="assets/sounds/alizahit2.wav" preload="auto"></audio>
@@ -212,48 +228,8 @@
     <audio id="aliza-victory2-sound" src="assets/sounds/alizavictory2.wav" preload="auto"></audio>
     <audio id="aliza-gameover1-sound" src="assets/sounds/alizagameover1.wav" preload="auto"></audio>
     <audio id="aliza-gameover2-sound" src="assets/sounds/alizagameover2.wav" preload="auto"></audio>
-    <!-- Add a fallback script to handle missing audio files -->
-    <script>
-        function createSilentAudio(id) {
-            const audio = document.createElement('audio');
-            audio.id = id;
-            audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-            document.body.appendChild(audio);
-            return audio;
-        }
-        
-        // List of required audio elements
-        const requiredAudio = [
-            'liquid-flow-sound',
-            'success-sound',
-            'legendary-success-sound',
-            'fail-sound',
-            'slot-sound',
-            'slot-remove-sound',
-            'shoot-sound',
-            'hit1-sound',
-            'hit2-sound',
-            'victory-sound',
-            'victory1-sound',
-            'victory2-sound',
-            'gameover-sound',
-            'gameover1-sound',
-            'spellfire-sound',
-            'spellfire1-sound',
-            'spellfire2-sound',
-            'spellfire3-sound'
-        ];
-        
-        // Create any missing audio elements
-        window.addEventListener('DOMContentLoaded', function() {
-            requiredAudio.forEach(id => {
-                if (!document.getElementById(id)) {
-                    console.warn(`Creating silent placeholder for missing audio: ${id}`);
-                    createSilentAudio(id);
-                }
-            });
-        });
-    </script>
+    
+    <!-- Expedition-specific audio and fallbacks are loaded in expedition.html -->
 
     <!-- Fix channel animations, especially C-D -->
     <script>
@@ -293,8 +269,8 @@
     <style>
         /* Base channel styles */
         .channel {
-            height: 20px;
-            width: 70px;
+            height: var(--channel-h);
+            width: var(--channel-w);
             background: #2d2d2d;
             position: relative;
             overflow: hidden;
@@ -319,9 +295,15 @@
             position: absolute;
             top: 0;
             left: 0;
-            background: url("H:/repos/Crafting Tools/assets/images/bubbles-mask.gif");
+            background: none;
             mix-blend-mode: overlay;
             opacity: 0.5;
+        }
+
+        .use-crafted-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
         }
 
         @keyframes grow {
@@ -332,24 +314,39 @@
         /* Grid Layout */
         .slots-container {
             display: grid;
-            grid-template-columns: auto 70px auto 70px auto 70px auto;
-            grid-template-rows: auto auto auto;
+            grid-template-columns: auto var(--channel-w) auto var(--channel-w) auto var(--channel-w) auto;
+            grid-template-rows: auto auto auto auto;
             grid-template-areas: 
                 "slotA channelAB slotB channelBC slotC channelCD slotD"
                 ". . . slotE . . ."
-                ". . . result . . .";
+                ". . . result . . ."
+                ". . . brew . . .";
             justify-content: center;
             align-items: center;
-            gap: 15px;
-            max-width: 900px;
+            column-gap: var(--slots-col-gap);
+            row-gap: var(--slots-row-gap);
+            max-width: 1700px;
             margin: 0 auto;
-            padding: 20px;
+            padding: var(--slots-pad);
+        }
+
+        .brew-button-container {
+            grid-area: brew;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 0;
+        }
+
+        #brew-btn {
+            transform: scale(0.9);
+            transform-origin: center;
         }
 
         /* Slots and Result Chamber */
         .ingredient-slot {
-            width: 80px;
-            height: 80px;
+            width: var(--slot-size);
+            height: var(--slot-size);
             background-color: #3e2723;
             border: 2px solid #d4af37;
             position: relative;
@@ -359,15 +356,25 @@
         }
 
         #result-chamber {
-            width: 100px;
-            height: 100px;
+            width: var(--result-size);
+            height: var(--result-size);
             background-color: #3e2723;
             border: 2px solid #d4af37;
             border-radius: 50%;
-            margin: 20px auto;
+            margin: 0;
+            justify-self: center;
+            align-self: center;
             display: flex;
             justify-content: center;
             align-items: center;
+            overflow: hidden;
+        }
+
+        #result-chamber img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            display: block;
         }
 
         /* Modal Styling */
@@ -401,10 +408,10 @@
 
         /* Crafting Station */
         .crafting-station {
-            margin-top: 150px;
-            margin-bottom: 30px;
-            padding-bottom: 30px;
-            min-height: 500px;
+            margin-top: 20px;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            min-height: 0;
         }
 
         .game-over-screen {
