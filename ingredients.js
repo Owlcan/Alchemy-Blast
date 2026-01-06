@@ -435,6 +435,179 @@ const ingredients = [
         category: ['botanical', 'food'],
         image: 'assets/images/Berrimaters.webp',
         color: '#c41e3a'
+    },
+
+    // Pantry + Tea Time
+    {
+        id: 'water',
+        name: 'Water',
+        description: 'Clean water suitable for cooking, brewing, and keeping doughs and teas from drying out.',
+        category: ['food'],
+        image: 'assets/images/Spring Water.webp',
+        color: '#e6f3ff'
+    },
+    {
+        id: 'simple-herb',
+        name: 'Simple Herb',
+        description: 'A mild, dependable herb commonly steeped into simple teas and broths.',
+        category: ['botanical', 'food'],
+        image: 'assets/images/Savour Herb.webp',
+        color: '#7cfc90',
+        defaultCount: 5
+    },
+
+    // Cacao (for cookies and pies)
+    {
+        id: 'greensea-cacao',
+        name: 'Greensea Cacao',
+        description: 'Found in the temperate jungles surrounding the Scholia, these pods contain a highly sought-after ingredient in the most coveted of candies: chocolate! While the nibs require some sort of processing to use, the entire cacao pod is usable in some fashion—and most of it is edible!',
+        category: ['botanical', 'food'],
+        image: 'assets/images/greensea cacao.webp',
+        color: '#5b3a29'
+    },
+    {
+        id: 'eldritch-cacao',
+        name: 'Eldritch Cacao',
+        description: 'A rare, mystical cacao found deep in the darkest spaces of the Greensea Jungle. These pods have veritably "seen some stuff" and imbue foods with a bittersweet complement to sweetness and savouriness other herbs and spices fail to deliver. Known to upset the tummy when overeaten, however.',
+        category: ['rare', 'botanical', 'food'],
+        image: 'assets/images/eldritch cacao.webp',
+        color: '#2b1a1a'
+    },
+
+    // Cookie + Cake Crafted Items (also usable as ingredients)
+    {
+        id: 'caramel',
+        name: 'Caramel',
+        description: 'Topping, treat, and all-around excellent ingredient, it has a place in many recipes, including some you wouldn\'t expect!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/caramel.webp',
+        color: '#c68642'
+    },
+    {
+        id: 'magicaramel',
+        name: 'Magicaramel',
+        description: 'It\'s caramel, but magic... so it\'s better...',
+        category: ['food', 'crafted'],
+        image: 'assets/images/magicaramel.webp',
+        color: '#d4a36a'
+    },
+    {
+        id: 'vanilla-frosting',
+        name: 'Vanilla Frosting',
+        description: 'The standard in frosting, and hard to mess up whether in the kitchen or in the lab—and darn tasty, too!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/vanilla frosting.webp',
+        color: '#f7f0df'
+    },
+    {
+        id: 'white-cake',
+        name: 'White Cake',
+        description: 'While it can certainly be said that it\'s plain, it\'s never dull—it\'s cake!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/white cake_birefnet.webp',
+        color: '#fff7ef'
+    },
+    {
+        id: 'sugar-cookie',
+        name: 'Sugar Cookie',
+        description: 'The simplest of cookies, and a simple pleasure.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/sugar cookie.webp',
+        color: '#f3d9a6'
+    },
+    {
+        id: 'simple-waffle-cookie',
+        name: 'Simple Waffle Cookie',
+        description: 'A waffle cookie sandwiching a layer of caramel.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/simple waffle cookie.webp',
+        color: '#d2a679'
+    },
+    {
+        id: 'chocochipper',
+        name: 'Chocochipper',
+        description: 'Classic and traditional—but by no means boring! Who can shame a perfect chocolate chip cookie?!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/chocochipper.webp',
+        color: '#8b5a2b'
+    },
+    {
+        id: 'eldritch-chocochipper',
+        name: 'Eldritch Chocochipper',
+        description: 'A rare and delicious subtype of the definitive regent of regal cookies—extra dark, extra magical.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/eldritch chocochipper.webp',
+        color: '#3b2b2b'
+    },
+    {
+        id: 'cookies-and-cream-pie',
+        name: 'Cookies and Cream Pie',
+        description: 'A favorite for some, and a sometimes-treat for others, but undeniably delicious and rich.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/cookies and cream pie.webp',
+        color: '#e8e1d6'
+    },
+    {
+        id: 'magic-stroopwafel',
+        name: 'Magic Stroopwafel',
+        description: 'Two magically infused and buttery waffle cookies sandwich a sumptuous and generous layer of caramel.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/magic stroopwafel.webp',
+        color: '#f0b36c'
+    },
+    {
+        id: 'magicookie',
+        name: 'Magicookie',
+        description: 'The simplest of cookies—redefined with a touch of the arcane!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/magicookie.webp',
+        color: '#c9a7ff'
+    },
+    {
+        id: 'simple-biscuit',
+        name: 'Simple Biscuit',
+        description: 'It ain\'t much, but it\'s a decent treat and they keep for a long time if you bake \u2019em till they\'re extra crisp!',
+        category: ['food', 'crafted'],
+        image: 'assets/images/simple biscuit.webp',
+        color: '#d9b38c'
+    },
+    {
+        id: 'simple-tea',
+        name: 'Simple Tea',
+        description: 'The beverage of big-kids and adults the world over—and when sweetened it\'s the drink of basically everyone.',
+        category: ['food', 'crafted'],
+        image: 'assets/images/simple tea.webp',
+        color: '#caa56a'
+    },
+
+    // Prank catalyst (crafted item, but also usable as an exotic ingredient)
+    {
+        id: 'giggle-gas',
+        name: 'Giggle Gas',
+        description: 'A pressurized, glittering pink gas that\'s hard to contain and harder to forget.',
+        category: ['legendary', 'essence', 'crafted'],
+        image: 'assets/images/Giggle Gas.webp',
+        color: '#ff69b4'
+    },
+
+    // Prank potion result (also usable as an ingredient in future recipes)
+    {
+        id: 'giggly-health-potion',
+        name: 'Gigglelixir',
+        description: 'A standard healing draught—sweetened and supernaturally bubbly in a way that feels… ominously playful.',
+        category: ['crafted', 'essence', 'giggly'],
+        image: 'assets/images/gigglelixir.webp',
+        color: '#ff69b4'
+    },
+
+    // Standard healing potion (craftable, and usable in future recipes)
+    {
+        id: 'health-potion',
+        name: 'HP Pot',
+        description: 'It restores health, you should know how this works. Restores 2d6 HP.',
+        category: ['crafted', 'essence'],
+        image: 'assets/images/hppot.webp',
+        color: '#ff4d4d'
     }
 ];
 

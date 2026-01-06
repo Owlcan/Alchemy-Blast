@@ -338,6 +338,20 @@ const recipes = [
         }
     },
     {
+        id: 'health-potion',
+        name: 'HP Pot',
+        ingredients: ['robusca', 'vitalocanum', 'water'],
+        exoticIngredient: null,
+        result: {
+            name: 'HP Pot',
+            description: 'It restores health, you should know how this works. Restores 2d6 HP.',
+            effects: 'Restores 2d6 HP.',
+            category: ['crafted', 'essence'],
+            image: 'assets/images/hppot.webp',
+            craftedImage: 'assets/images/hppot.webp'
+        }
+    },
+    {
         id: 'herbal-infusion',
         name: 'Herbal Infusion',
         ingredients: ['common-herb', 'water-essence'],
@@ -705,6 +719,334 @@ const recipes = [
             category: ['crafted', 'legendary'],
             image: 'assets/images/Potion of Parental Power.webp',
             craftedImage: 'assets/images/Potion of Parental Power.webp'
+        }
+    },
+
+    // Cookie + Cake set (from instructions.txt)
+    {
+        id: 'caramel',
+        name: 'Caramel',
+        ingredients: ['butter', 'white-sugar'],
+        exoticIngredient: null,
+        resultAmount: 1,
+        result: {
+            name: 'Caramel',
+            description: 'Topping, treat, and all-around excellent ingredient, it has a place in many recipes, including some you wouldn\'t expect!',
+            effects: 'A versatile ingredient used in many sweets (and a few surprises).',
+            category: ['food', 'crafted'],
+            image: 'assets/images/caramel.webp',
+            craftedImage: 'assets/images/caramel.webp'
+        }
+    },
+    {
+        id: 'magicaramel',
+        name: 'Magicaramel',
+        ingredients: [],
+        exoticIngredient: null,
+        resultAmount: 1,
+        validate: function(slots) {
+            // Two valid combos (exactly 2 regular ingredients):
+            // - Magibutter + White Sugar
+            // - Turbonado Sugar + Butter
+            const ids = Object.values(slots)
+                .filter(slot => slot !== null)
+                .map(slot => slot.id);
+
+            if (ids.length !== 2) return false;
+            const a = ids.includes('magibutter') && ids.includes('white-sugar');
+            const b = ids.includes('turbonado-sugar') && ids.includes('butter');
+            return a || b;
+        },
+        result: {
+            name: 'Magicaramel',
+            description: 'It\'s caramel, but magic... so it\'s better...',
+            effects: 'A superior caramel with an alchemical sheen; excellent in enchanted desserts.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/magicaramel.webp',
+            craftedImage: 'assets/images/magicaramel.webp'
+        }
+    },
+    {
+        id: 'vanilla-frosting',
+        name: 'Vanilla Frosting',
+        ingredients: ['butter', 'white-sugar', 'cream'],
+        exoticIngredient: null,
+        resultAmount: 1,
+        result: {
+            name: 'Vanilla Frosting',
+            description: 'The standard in frosting, and hard to mess up whether in the kitchen or in the lab—and darn tasty, too!',
+            effects: 'A classic frosting used to elevate cakes and pies.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/vanilla frosting.webp',
+            craftedImage: 'assets/images/vanilla frosting.webp'
+        }
+    },
+    {
+        id: 'white-cake',
+        name: 'White Cake',
+        ingredients: ['vanilla-frosting', 'egg', 'flour', 'cream'],
+        exoticIngredient: null,
+        resultAmount: 6,
+        result: {
+            name: 'White Cake',
+            description: 'Food — while it can certainly be said that it\'s plain, it\'s never dull—it\'s cake! (One craft produces 6 servings.)',
+            effects: 'During a short rest: restores 1d6 HP per slice. If more than 2 servings are consumed in a short rest, make a Continence Check at the end of that rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/white cake_birefnet.webp',
+            craftedImage: 'assets/images/white cake_birefnet.webp'
+        }
+    },
+    {
+        id: 'sugar-cookie',
+        name: 'Sugar Cookie',
+        ingredients: ['white-sugar', 'flour', 'egg', 'water'],
+        exoticIngredient: null,
+        resultAmount: 6,
+        result: {
+            name: 'Sugar Cookie',
+            description: 'Food — the simplest of cookies, and a simple pleasure. (Each craft produces 6 cookies.)',
+            effects: 'During a short rest: restores 1d4 HP. Consuming more than 2 cookies requires a Continence Check at the end of the short rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/sugar cookie.webp',
+            craftedImage: 'assets/images/sugar cookie.webp'
+        }
+    },
+    {
+        id: 'simple-waffle-cookie',
+        name: 'Simple Waffle Cookie',
+        ingredients: ['white-sugar', 'flour', 'egg', 'caramel'],
+        exoticIngredient: null,
+        resultAmount: 6,
+        result: {
+            name: 'Simple Waffle Cookie',
+            description: 'Food — a waffle cookie sandwiching a layer of caramel. (Each craft produces 6 cookies.)',
+            effects: 'During a short rest: restores 1d4 HP, or 1d6 HP if consumed with Simple Tea (or another warm drink).',
+            category: ['food', 'crafted'],
+            image: 'assets/images/simple waffle cookie.webp',
+            craftedImage: 'assets/images/simple waffle cookie.webp'
+        }
+    },
+    {
+        id: 'chocochipper',
+        name: 'Chocochipper',
+        ingredients: ['greensea-cacao', 'flour', 'egg', 'white-sugar'],
+        exoticIngredient: null,
+        resultAmount: 1,
+        result: {
+            name: 'Chocochipper',
+            description: 'Food — classic and traditional—but by no means boring! Who can shame a perfect chocolate chip cookie?!',
+            effects: 'During a short rest: restores 1d4 HP. Consuming more than 3 in a short rest requires a Continence Check at the end of that rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/chocochipper.webp',
+            craftedImage: 'assets/images/chocochipper.webp'
+        }
+    },
+    {
+        id: 'eldritch-chocochipper',
+        name: 'Eldritch Chocochipper',
+        ingredients: ['turbonado-sugar', 'eldritch-cacao', 'flour', 'lunar-egg'],
+        exoticIngredient: null,
+        resultAmount: 1,
+        result: {
+            name: 'Eldritch Chocochipper',
+            description: 'Food — a rare and delicious double-chocolate chip cookie that\'s extra dark and extra magical.',
+            effects: 'During a short rest: restores 1d6 HP and recover either a spell slot or a limited-use feature (DM/table call). More than one cookie does not grant additional slot/feature recovery. Make a Continence Check at the end of the short rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/eldritch chocochipper.webp',
+            craftedImage: 'assets/images/eldritch chocochipper.webp'
+        }
+    },
+    {
+        id: 'cookies-and-cream-pie',
+        name: 'Cookies and Cream Pie',
+        ingredients: ['greensea-cacao', 'cream', 'flour', 'vanilla-frosting'],
+        exoticIngredient: null,
+        resultAmount: 4,
+        result: {
+            name: 'Cookies and Cream Pie',
+            description: 'A favorite for some, and a sometimes-treat for others, but undeniably delicious and rich. (Makes 4 slices per craft.)',
+            effects: 'During a short rest: restores 1d8 HP. Consuming more than 1 slice requires a Continence Check at the end of the short rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/cookies and cream pie.webp',
+            craftedImage: 'assets/images/cookies and cream pie.webp'
+        }
+    },
+    {
+        id: 'magic-stroopwafel',
+        name: 'Magic Stroopwafel',
+        ingredients: ['turbonado-sugar', 'flour', 'egg', 'magicaramel'],
+        exoticIngredient: null,
+        resultAmount: 4,
+        result: {
+            name: 'Magic Stroopwafel',
+            description: 'Food — two magically infused and buttery waffle cookies sandwich a sumptuous layer of caramel. (Each craft produces 4.)',
+            effects: 'During a short rest: restores 1d6 HP, or 1d12 HP if consumed with Simple Tea (or another warm drink). This enhanced effect applies only to the first Magic Stroopwafel eaten per short rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/magic stroopwafel.webp',
+            craftedImage: 'assets/images/magic stroopwafel.webp'
+        }
+    },
+    {
+        id: 'magicookie',
+        name: 'Magicookie',
+        ingredients: ['turbonado-sugar', 'flour', 'egg', 'cream'],
+        exoticIngredient: null,
+        resultAmount: 4,
+        result: {
+            name: 'Magicookie',
+            description: 'Food — the simplest of cookies, redefined with a touch of the arcane! (Each craft produces 4.)',
+            effects: 'During a short rest: restores 1d8 HP. Consuming more than 1 cookie requires a Continence Check at the end of the short rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/magicookie.webp',
+            craftedImage: 'assets/images/magicookie.webp'
+        }
+    },
+    {
+        id: 'simple-biscuit',
+        name: 'Simple Biscuit',
+        ingredients: ['white-sugar', 'vanilla', 'flour', 'water'],
+        exoticIngredient: null,
+        resultAmount: 10,
+        result: {
+            name: 'Simple Biscuit',
+            description: 'Food, ingredient — it ain\'t much, but it\'s a decent treat and they keep for a long time if you bake \u2019em till they\'re extra crisp! (Each craft creates 10.)',
+            effects: 'During a short rest: restores 1d2 HP. Consuming more than 4 biscuits during a short rest requires a Continence Check at the end of that rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/simple biscuit.webp',
+            craftedImage: 'assets/images/simple biscuit.webp'
+        }
+    },
+    {
+        id: 'simple-tea',
+        name: 'Simple Tea',
+        ingredients: ['simple-herb', 'water'],
+        exoticIngredient: null,
+        resultAmount: 3,
+        result: {
+            name: 'Simple Tea',
+            description: 'Food — the beverage of big-kids and adults the world over—and when sweetened it\'s the drink of basically everyone. (Each craft creates 3 servings.)',
+            effects: 'During a short rest: restores 2 HP. Consuming more than one serving during a short rest requires a Continence Check at the end of that rest.',
+            category: ['food', 'crafted'],
+            image: 'assets/images/simple tea.webp',
+            craftedImage: 'assets/images/simple tea.webp'
+        }
+    },
+
+    // Giggly (prank) variants: add Giggle Gas in the exotic slot
+    {
+        id: 'giggly-sugar-cookie',
+        name: 'Giggly Sugar Cookie',
+        ingredients: ['white-sugar', 'flour', 'egg', 'water'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 6,
+        result: {
+            name: 'Giggly Sugar Cookie',
+            description: 'Tag: Giggly. The simplest of cookies, and a simple pleasure—now with a suspiciously bubbly finish. (Each craft produces 6 cookies.)',
+            effects: 'During a short rest: restores 1d4 HP. Consuming more than 2 cookies requires a Continence Check at the end of the short rest.\nGiggly effect (batch-wide): At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/sugar cookie.webp',
+            craftedImage: 'assets/images/sugar cookie.webp'
+        }
+    },
+    {
+        id: 'giggly-simple-waffle-cookie',
+        name: 'Giggly Simple Waffle Cookie',
+        ingredients: ['white-sugar', 'flour', 'egg', 'caramel'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 6,
+        result: {
+            name: 'Giggly Simple Waffle Cookie',
+            description: 'Tag: Giggly. A waffle cookie sandwiching a layer of caramel—now with a fizzy, giggle-inducing twist. (Each craft produces 6 cookies.)',
+            effects: 'During a short rest: restores 1d4 HP, or 1d6 HP if consumed with Simple Tea (or another warm drink).\nGiggly effect (batch-wide): At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/simple waffle cookie.webp',
+            craftedImage: 'assets/images/simple waffle cookie.webp'
+        }
+    },
+    {
+        id: 'giggly-chocochipper',
+        name: 'Giggly Chocochipper',
+        ingredients: ['greensea-cacao', 'flour', 'egg', 'white-sugar'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 1,
+        result: {
+            name: 'Giggly Chocochipper',
+            description: 'Tag: Giggly. Classic and traditional—but by no means boring! This one\'s got a mischievous sparkle. ',
+            effects: 'During a short rest: restores 1d4 HP. Consuming more than 3 in a short rest requires a Continence Check at the end of that rest.\nGiggly effect: At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/chocochipper.webp',
+            craftedImage: 'assets/images/chocochipper.webp'
+        }
+    },
+    {
+        id: 'giggly-white-cake',
+        name: 'Giggly White Cake',
+        ingredients: ['vanilla-frosting', 'egg', 'flour', 'cream'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 6,
+        result: {
+            name: 'Giggly White Cake',
+            description: 'Tag: Giggly. While it can certainly be said that it\'s plain, it\'s never dull—it\'s cake! Now it\'s also… suspicious. (One craft produces 6 servings.)',
+            effects: 'During a short rest: restores 1d6 HP per slice. If more than 2 servings are consumed in a short rest, make a Continence Check at the end of that rest.\nGiggly effect (batch-wide): At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/white cake_birefnet.webp',
+            craftedImage: 'assets/images/white cake_birefnet.webp'
+        }
+    },
+    {
+        id: 'giggly-simple-tea',
+        name: 'Giggly Simple Tea',
+        ingredients: ['simple-herb', 'water'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 3,
+        result: {
+            name: 'Giggly Simple Tea',
+            description: 'Tag: Giggly. The beverage of big-kids and adults the world over—this batch bubbles with mischief. (Each craft creates 3 servings.)',
+            effects: 'During a short rest: restores 2 HP. Consuming more than one serving during a short rest requires a Continence Check at the end of that rest.\nGiggly effect (batch-wide): At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/simple tea.webp',
+            craftedImage: 'assets/images/simple tea.webp'
+        }
+    },
+    {
+        id: 'giggly-health-potion',
+        name: 'Gigglelixir',
+        ingredients: ['vitalocanum', 'water', 'white-sugar'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 1,
+        result: {
+            name: 'Gigglelixir',
+            description: 'Tag: Giggly. A standard healing draught—sweetened and supernaturally bubbly in a way that feels… ominously playful.',
+            effects: 'Normal healing effect (as your table\'s Health Potion).\nGiggly effect: At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['crafted', 'essence', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/gigglelixir.webp',
+            craftedImage: 'assets/images/gigglelixir.webp'
+        }
+    },
+    {
+        id: 'giggly-vanilla-ice-cream',
+        name: 'Giggly Vanilla Ice Cream',
+        ingredients: ['cream', 'white-sugar', 'egg', 'vanilla'],
+        exoticIngredient: 'giggle-gas',
+        resultAmount: 1,
+        result: {
+            name: 'Giggly Vanilla Ice Cream',
+            description: 'Tag: Giggly. The tried-and-true classic, now with tiny effervescent pops that make you smile… and maybe regret it.',
+            effects: 'Restores 6HP, 8 if savored during a short rest.\nGiggly effect: At the end of the short rest, roll 1d2. On a 2, nothing happens beyond normal restoration. On a 1, the user suffers a failed Continence check (treated as a Critical Failure/Natural 1) at the end of the short rest.',
+            category: ['food', 'crafted', 'giggly'],
+            nameColor: '#ff69b4',
+            image: 'assets/images/VanillaIceCreamSMALL.webp',
+            craftedImage: 'assets/images/VanillaIceCream.webp',
+            size: {
+                width: 128,
+                height: 128
+            }
         }
     }
 ];

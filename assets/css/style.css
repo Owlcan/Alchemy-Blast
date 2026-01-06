@@ -21,15 +21,36 @@
     /* Responsive sizing (keeps 2k look, scales down on 1080p/smaller) */
     --drawer-w: clamp(340px, 25vw, 480px);
 
-    /* Scale against BOTH dimensions so 1080p height doesn't feel cramped */
-    --slot-size: clamp(120px, min(9vw, 12vh), 170px);
-    --channel-w: clamp(100px, min(8vw, 10vh), 160px);
-    --channel-h: clamp(22px, min(2.1vw, 3vh), 34px);
-    --result-size: clamp(170px, min(12vw, 18vh), 240px);
+    /* Uniform UI scale for the whole crafting station (keeps ratios/alignment). */
+    --alchemy-ui-scale: 1;
 
-    --slots-col-gap: clamp(14px, min(2vw, 2.4vh), 34px);
-    --slots-row-gap: clamp(12px, min(2vh, 2vw), 20px);
-    --slots-pad: clamp(16px, min(3vw, 3.5vh), 32px);
+    /* Station base geometry (do NOT use directly in layout rules). */
+    --alchemy-stage-w: 1700px;
+    --slot-size-base: 170px;
+    --channel-w-base: 160px;
+    --channel-h-base: 34px;
+    --result-size-base: 240px;
+    --alchemy-stage-top-base: 80px;
+    --slots-col-gap-base: 34px;
+    --slots-row-gap-base: 20px;
+    --slots-pad-base: 32px;
+
+    /* Station geometry (scaled). */
+    --slot-size: calc(var(--slot-size-base) * var(--alchemy-ui-scale));
+    --channel-w: calc(var(--channel-w-base) * var(--alchemy-ui-scale));
+    --channel-h: calc(var(--channel-h-base) * var(--alchemy-ui-scale));
+    --result-size: calc(var(--result-size-base) * var(--alchemy-ui-scale));
+    --alchemy-stage-top: calc(var(--alchemy-stage-top-base) * var(--alchemy-ui-scale));
+    --slots-col-gap: calc(var(--slots-col-gap-base) * var(--alchemy-ui-scale));
+    --slots-row-gap: calc(var(--slots-row-gap-base) * var(--alchemy-ui-scale));
+    --slots-pad: calc(var(--slots-pad-base) * var(--alchemy-ui-scale));
+}
+
+/* 1080p-ish (shorter) viewports: shrink station uniformly to avoid needing scroll. */
+@media (max-height: 1000px) {
+    :root {
+        --alchemy-ui-scale: 0.75;
+    }
 }
 
 /* Base styles */
@@ -164,6 +185,8 @@ h1 {
 
 /* Fix crafting chamber layout */
 .alchemy-station, .crafting-station {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -175,10 +198,29 @@ h1 {
     width: 100%; /* Reset width */
     margin-left: 0; /* Reset margin */
     align-self: start;
+    overflow-x: auto;
+}
+
+/* Decorative crafting background (non-interactive, fills the station area) */
+.alchemy-station::before,
+.crafting-station::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('../images/alchemyexplorerbackground.webp');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    z-index: 0;
 }
 
 /* Fix ingredient slots grid layout */
 .ingredient-slots, .slots-container {
+    position: relative !important;
+    isolation: isolate;
     display: grid !important;
     grid-template-columns: auto var(--channel-w) auto var(--channel-w) auto var(--channel-w) auto !important;
     grid-template-rows: auto auto auto auto !important;
@@ -191,9 +233,9 @@ h1 {
     align-items: center !important;
     column-gap: var(--slots-col-gap) !important;
     row-gap: var(--slots-row-gap) !important;
-    width: 100% !important; /* Reset width */
-    max-width: 1700px !important; 
-    margin: 0 auto !important; /* Center the grid */
+    width: calc(var(--alchemy-stage-w) * var(--alchemy-ui-scale)) !important; /* Fixed stage (scaled) so overlay keeps intended size */
+    max-width: calc(var(--alchemy-stage-w) * var(--alchemy-ui-scale)) !important;
+    margin: var(--alchemy-stage-top) auto 0 auto !important; /* Center + push down without transform-cropping */
     padding: var(--slots-pad) !important;
     background: transparent !important;
     
@@ -265,6 +307,223 @@ h1 {
     max-width: 90%;
     max-height: 90%;
     transition: transform 0.3s ease;
+}
+
+/* Layout-tunable offsets */
+:root {
+    /* Station element offsets are in percent (%) */
+    --alchemy-brew-scale: 78;
+    --alchemy-brew-x: 0;
+    --alchemy-brew-y: -20;
+    --alchemy-channels-x: 0;
+    --alchemy-channels-y: -82;
+    --alchemy-overlay-scale: 109;
+    --alchemy-overlay-x: 0;
+    --alchemy-overlay-y: -3;
+    --alchemy-result-x: 0;
+    --alchemy-result-y: -1.5;
+    --alchemy-slot-a-x: 11.5;
+    --alchemy-slot-a-y: -16.5;
+    --alchemy-slot-b-x: -4.5;
+    --alchemy-slot-b-y: -12;
+    --alchemy-slot-c-x: 4.5;
+    --alchemy-slot-c-y: -12;
+    --alchemy-slot-d-x: -11.5;
+    --alchemy-slot-d-y: -16.5;
+    --alchemy-slot-e-x: -3.5;
+    --alchemy-slot-e-y: -20;
+}
+
+/* Overlay + brew button vertical nudge (keep chamber layout unchanged) */
+.slots-container .alchemy-station-overlay {
+    transform: translateX(-50%) translate(calc(var(--alchemy-overlay-x, 0) * 1%), calc(var(--alchemy-overlay-y, -3) * 1%)) scale(calc(var(--alchemy-overlay-scale, 100) / 100)) !important;
+    filter:
+    drop-shadow(0 0 14px rgba(255, 214, 118, 0.45))
+    drop-shadow(0 0 30px rgba(255, 214, 118, 0.22))
+    drop-shadow(0 12px 22px rgba(212, 175, 55, 0.16)) !important;
+}
+
+.slots-container .brew-button-container {
+    transform: translate(calc(var(--alchemy-brew-x, 0) * 1%), calc(var(--alchemy-brew-y, -5) * 1%)) !important;
+}
+
+.slots-container #brew-btn {
+    transform: scale(calc(var(--alchemy-brew-scale, 90) / 100)) !important;
+    transform-origin: center;
+    filter:
+        drop-shadow(0 0 12px rgba(255, 214, 118, 0.60))
+        drop-shadow(0 0 26px rgba(255, 214, 118, 0.28))
+        drop-shadow(0 14px 22px rgba(212, 175, 55, 0.18)) !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+.slots-container #brew-btn:hover {
+    filter:
+        drop-shadow(0 0 16px rgba(255, 214, 118, 0.75))
+        drop-shadow(0 0 34px rgba(255, 214, 118, 0.35))
+        drop-shadow(0 16px 26px rgba(212, 175, 55, 0.22)) !important;
+}
+
+/* Per-element position tuning (all values are %). */
+.slots-container #slot-a {
+    transform: translate(calc(var(--alchemy-slot-a-x, 0) * 1%), calc(var(--alchemy-slot-a-y, 0) * 1%)) !important;
+}
+
+.slots-container #slot-b {
+    transform: translate(calc(var(--alchemy-slot-b-x, 0) * 1%), calc(var(--alchemy-slot-b-y, 0) * 1%)) !important;
+}
+
+.slots-container #slot-c {
+    transform: translate(calc(var(--alchemy-slot-c-x, 0) * 1%), calc(var(--alchemy-slot-c-y, 0) * 1%)) !important;
+}
+
+.slots-container #slot-d {
+    transform: translate(calc(var(--alchemy-slot-d-x, 0) * 1%), calc(var(--alchemy-slot-d-y, 0) * 1%)) !important;
+}
+
+.slots-container #slot-e {
+    transform: translate(calc(var(--alchemy-slot-e-x, -10) * 1%), calc(var(--alchemy-slot-e-y, 0) * 1%)) !important;
+}
+
+.slots-container #result-chamber {
+    transform: translate(calc(var(--alchemy-result-x, 0) * 1%), calc(var(--alchemy-result-y, 5) * 1%)) !important;
+}
+
+.slots-container #channel-a-b,
+.slots-container #channel-b-c,
+.slots-container #channel-c-d,
+.slots-container #channel-d-e {
+    transform: translate(calc(var(--alchemy-channels-x, 0) * 1%), calc(var(--alchemy-channels-y, 0) * 1%)) !important;
+}
+
+/* Layout tuner (hidden unless activated) */
+.layout-tuner {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    width: min(360px, calc(100vw - 24px));
+    background: rgba(18, 18, 18, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px;
+    color: #eee;
+    z-index: 9999;
+    display: none;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.layout-tuner.is-open {
+    display: block;
+}
+
+.layout-tuner__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.layout-tuner__header strong {
+    font-size: 0.95rem;
+}
+
+.layout-tuner__close {
+    border: none;
+    background: transparent;
+    color: #eee;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.layout-tuner__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.layout-tuner__row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    opacity: 0.95;
+}
+
+.layout-tuner__row input[type="range"] {
+    width: 100%;
+}
+
+.layout-tuner__row select {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.25);
+    color: #eee;
+    padding: 8px;
+}
+
+.layout-tuner__buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.layout-tuner__buttons button {
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.07);
+    color: #eee;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+
+.layout-tuner__hint {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    opacity: 0.75;
+    line-height: 1.3;
+}
+
+.layout-tuner__output {
+    width: 100%;
+    margin-top: 10px;
+    height: 74px;
+    resize: none;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.25);
+    color: #eee;
+    padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+}
+
+body.layout-tuner-active .alchemy-station-overlay {
+    pointer-events: auto !important;
+    cursor: grab;
+    outline: 2px dashed rgba(255, 255, 255, 0.35);
+    outline-offset: 4px;
+}
+
+body.layout-tuner-active .alchemy-station-overlay:active {
+    cursor: grabbing;
+}
+
+body.layout-tuner-active .brew-button-container {
+    cursor: grab;
+    outline: 2px dashed rgba(255, 255, 255, 0.35);
+    outline-offset: 4px;
+}
+
+body.layout-tuner-active .brew-button-container:active {
+    cursor: grabbing;
 }
 
 /* Avoid a confusing double-letter overlay (we use ::after only) */
@@ -355,7 +614,7 @@ h1 {
     animation: glow 1.5s ease-in-out infinite alternate;
 }
 
-.brew-button, #brew-btn {
+.brew-button {
     font-size: 1.2rem;
     padding: 10px 30px;
     background-color: #4caf50;
@@ -367,12 +626,12 @@ h1 {
     cursor: pointer;
 }
 
-.brew-button:hover, #brew-btn:hover {
+.brew-button:hover {
     background-color: #66bb6a;
     background-color: #0098ff;
 }
 
-.brew-button:disabled, #brew-btn:disabled {
+.brew-button:disabled {
     background-color: #78909c;
     cursor: not-allowed;
     opacity: 0.7;
@@ -1131,9 +1390,9 @@ h1 {
 
 /* Add any necessary overrides for the extended crafting area */
 .ingredient-slots, .slots-container {
-    width: 100%;
-    margin-left: 0;
-    max-width: 1400px;
+    width: calc(var(--alchemy-stage-w) * var(--alchemy-ui-scale)) !important;
+    margin: var(--alchemy-stage-top) auto 0 auto !important;
+    max-width: calc(var(--alchemy-stage-w) * var(--alchemy-ui-scale)) !important;
 }
 
 /* Add exotic glow effects */

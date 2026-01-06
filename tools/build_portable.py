@@ -88,7 +88,13 @@ def build_asset_map() -> dict[str, str]:
 
 def replace_assets(text: str, asset_map: dict[str, str]) -> str:
     def resolve_asset(raw_path: str) -> str | None:
-        key = raw_path
+        key = raw_path.strip()
+
+        # Normalize common relative prefixes used by the expedition code.
+        while key.startswith("./"):
+            key = key[2:]
+        if key.startswith("/"):
+            key = key[1:]
 
         # Handle CSS ../images/... patterns by mapping them to assets/images/...
         if raw_path.startswith("../images/"):
@@ -129,7 +135,7 @@ def replace_assets(text: str, asset_map: dict[str, str]) -> str:
 
     # Replace CSS url(...) references
     text = re.sub(
-        r"url\(\s*(?P<q>['\"]?)(?P<path>(?:assets/(?:images|sounds)|\.\./images)/[^'\"\)]*)(?P=q)\s*\)",
+        r"url\(\s*(?P<q>['\"]?)(?P<path>(?:(?:\./)?assets/(?:images|sounds)|\.\./images)/[^'\"\)]*)(?P=q)\s*\)",
         css_url_repl,
         text,
         flags=re.IGNORECASE,
@@ -137,7 +143,7 @@ def replace_assets(text: str, asset_map: dict[str, str]) -> str:
 
     # Replace quoted asset paths (HTML attrs + JS/CSS strings). This handles parentheses in filenames.
     text = re.sub(
-        r"(?P<q>['\"])(?P<path>(?:assets/(?:images|sounds)|\.\./images)/[^'\"]+)(?P=q)",
+        r"(?P<q>['\"])(?P<path>(?:(?:\./)?assets/(?:images|sounds)|\.\./images)/[^'\"]+)(?P=q)",
         quoted_repl,
         text,
         flags=re.IGNORECASE,

@@ -81,6 +81,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error("Error loading player crafted items:", e);
                 playerCraftedItems = {};
             }
+
+            // Historically, some builds mirrored crafted items into BOTH playerInventory and craftedInventory.
+            // That causes double-counting in the Crafted Items drawer (e.g. 6 showing as 12).
+            // Consolidate to a single source of truth: playerInventory.
+            try {
+                if (craftedInventory && typeof craftedInventory === 'object') {
+                    Object.entries(craftedInventory).forEach(([id, amt]) => {
+                        const a = Number(playerInventory && playerInventory[id] ? playerInventory[id] : 0);
+                        const b = Number(amt || 0);
+                        const merged = Math.max(0, Math.floor(Math.max(a, b)));
+                        if (merged > 0) {
+                            playerInventory[id] = merged;
+                            // Keep playerCraftedItems in sync as an availability counter.
+                            if (playerCraftedItems && typeof playerCraftedItems === 'object') {
+                                const have = Number(playerCraftedItems[id] || 0);
+                                playerCraftedItems[id] = Math.max(Math.floor(have), merged);
+                            }
+                        }
+                    });
+                }
+
+                // Clear out craftedInventory so we don't double count anymore.
+                craftedInventory = {};
+                localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
+                localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
+                localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
+            } catch (e) {
+                console.warn('Failed to consolidate crafted inventory:', e);
+            }
         } catch (e) {
             console.error("Error in initializeInventory:", e);
             playerInventory = {};
@@ -314,6 +343,88 @@ document.addEventListener('DOMContentLoaded', function() {
     let devResetBuffer = '';
     let devResetArmed = false;
 
+    // Hidden Compendium Peek: click slots in sequence A A B B C D, then press Craft.
+    // Quick + dirty: reveals everything for this session only (resets on refresh).
+    const COMPENDIUM_PEEK_SEQUENCE = 'AABBCD';
+    let compendiumPeekBuffer = '';
+    let compendiumPeekArmed = false;
+    let compendiumPeekActive = false;
+
+    function armCompendiumPeekIfMatched() {
+        if (compendiumPeekBuffer.length > COMPENDIUM_PEEK_SEQUENCE.length) {
+            compendiumPeekBuffer = compendiumPeekBuffer.slice(-COMPENDIUM_PEEK_SEQUENCE.length);
+        }
+        compendiumPeekArmed = compendiumPeekBuffer === COMPENDIUM_PEEK_SEQUENCE;
+    }
+
+    function resetCompendiumPeekGesture() {
+        compendiumPeekBuffer = '';
+        compendiumPeekArmed = false;
+    }
+
+    function showToast(text, { durationMs = 2600 } = {}) {
+        const id = 'alchemy-toast';
+        let el = document.getElementById(id);
+        if (!el) {
+            el = document.createElement('div');
+            el.id = id;
+            el.style.position = 'fixed';
+            el.style.left = '50%';
+            el.style.bottom = '24px';
+            el.style.transform = 'translateX(-50%)';
+            el.style.zIndex = '9999';
+            el.style.padding = '10px 14px';
+            el.style.borderRadius = '10px';
+            el.style.background = 'rgba(20, 16, 28, 0.92)';
+            el.style.border = '1px solid rgba(255,255,255,0.12)';
+            el.style.color = '#fff';
+            el.style.fontSize = '14px';
+            el.style.maxWidth = '80vw';
+            el.style.textAlign = 'center';
+            el.style.boxShadow = '0 10px 30px rgba(0,0,0,0.35)';
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 120ms ease';
+            document.body.appendChild(el);
+        }
+
+        el.textContent = String(text || '');
+        clearTimeout(showToast._t);
+        requestAnimationFrame(() => {
+            el.style.opacity = '1';
+        });
+        showToast._t = setTimeout(() => {
+            el.style.opacity = '0';
+        }, Math.max(600, Number(durationMs) || 2600));
+    }
+
+    function performCompendiumPeek() {
+        compendiumPeekActive = true;
+        resetCompendiumPeekGesture();
+
+        showToast('here ya go, take a peek!');
+
+        if (window.Logbook && typeof window.Logbook.addEntry === 'function') {
+            window.Logbook.addEntry({
+                type: 'note',
+                title: "Took a peek at the full compendium... (Don't worry, you're not in trouble! I am impressed you found this.)",
+                data: { secret: 'compendium-peek' }
+            });
+        }
+
+        // Refresh any open views.
+        try {
+            if (compendiumModal && compendiumModal.style.display === 'block') {
+                const active = document.querySelector('.comp-category-btn.active');
+                loadCompendiumItems(active ? active.dataset.category : 'all');
+            }
+        } catch (_) {}
+        try {
+            if (recipeBookModal && recipeBookModal.style.display === 'block') {
+                loadRecipeBook();
+            }
+        } catch (_) {}
+    }
+
     function armDevResetIfMatched() {
         if (devResetBuffer.length > DEV_RESET_SEQUENCE.length) {
             devResetBuffer = devResetBuffer.slice(-DEV_RESET_SEQUENCE.length);
@@ -499,9 +610,9 @@ document.addEventListener('DOMContentLoaded', function() {
             // Always grant into playerInventory so the player "has" the item.
             playerInventory[id] = (playerInventory[id] || 0) + amount;
 
-            // If it's a crafted item (recipe id), also grant into crafted drawers.
+            // If it's a crafted item (recipe id), track for the "crafted count" label.
+            // Availability itself is stored in playerInventory.
             if (recipeIdSet.has(id)) {
-                craftedInventory[id] = (craftedInventory[id] || 0) + amount;
                 playerCraftedItems[id] = (playerCraftedItems[id] || 0) + amount;
             }
 
@@ -509,6 +620,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
+        // craftedInventory is legacy; keep empty to avoid double-counting.
+        craftedInventory = {};
         localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
         localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
 
@@ -761,11 +874,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (recipe) {
                 // Add to player inventory
                 playerInventory[recipe.id] = (playerInventory[recipe.id] || 0) + amountToCollect;
-                
-                // Also track in crafted inventory to ensure it shows in the crafted items drawer
-                craftedInventory[recipe.id] = (craftedInventory[recipe.id] || 0) + amountToCollect;
-                
-                // Track in playerCraftedItems for count display
+
+                // Track availability for the Crafted Items drawer.
+                // (playerInventory is the single source of truth; craftedInventory is legacy and kept empty.)
                 playerCraftedItems[recipe.id] = (playerCraftedItems[recipe.id] || 0) + amountToCollect;
 
                 // Log first time this recipe was produced (or backfill if the log was cleared).
@@ -801,7 +912,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Save all inventory changes
                 localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
-                localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
+                localStorage.setItem('craftedInventory', JSON.stringify({}));
                 localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
                 
                 console.log(`Added ${recipe.result.name} (${recipe.id}) x${amountToCollect} to inventory and crafted items`);
@@ -951,8 +1062,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (isEmpty) {
                 devResetBuffer += String(position).toUpperCase();
                 armDevResetIfMatched();
+
+                // Compendium peek gesture also tracks empty-slot clicks.
+                compendiumPeekBuffer += String(position).toUpperCase();
+                armCompendiumPeekIfMatched();
             } else {
                 resetDevResetGesture();
+                resetCompendiumPeekGesture();
             }
 
             if (position !== 'e') return;
@@ -1070,7 +1186,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         filteredIngredients.forEach(ingredient => {
             // Only show ingredients the player has discovered
-            if (playerInventory[ingredient.id] && playerInventory[ingredient.id] > 0) {
+            if (compendiumPeekActive || (playerInventory[ingredient.id] && playerInventory[ingredient.id] > 0)) {
                 const itemElement = document.createElement('div');
                 itemElement.className = 'compendium-item';
                 
@@ -1440,6 +1556,12 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        // Hidden Compendium Peek: AABBCD then Craft (no crafting side-effects)
+        if (compendiumPeekArmed) {
+            performCompendiumPeek();
+            return;
+        }
+
         console.group('Brewing Process');
         console.log('Current slot contents:', slotContents);
         
@@ -1623,25 +1745,29 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Display the result of successful brewing
     function normalizeImagePath(path) {
-        const raw = (path || '').toString();
-        if (!raw) return '';
+        const rawInput = (path || '').toString();
+        if (!rawInput) return '';
+
+        const forward = rawInput.replaceAll('\\', '/');
+        let raw = forward;
+        while (raw.startsWith('./')) raw = raw.slice(2);
+        if (raw.startsWith('/')) raw = raw.slice(1);
 
         // Portable build support: resolve known asset paths to embedded data URIs.
         // We attempt a few normalized keys to handle case differences and URL-encoding.
         const map = window.__PORTABLE_ASSET_URLS;
         if (map && typeof map === 'object') {
             const candidates = [];
-            const forward = raw.replaceAll('\\', '/');
-            candidates.push(forward);
-            candidates.push(forward.replaceAll('%20', ' '));
-            candidates.push(forward.toLowerCase());
-            candidates.push(forward.replaceAll('%20', ' ').toLowerCase());
+            candidates.push(raw);
+            candidates.push(raw.replaceAll('%20', ' '));
+            candidates.push(raw.toLowerCase());
+            candidates.push(raw.replaceAll('%20', ' ').toLowerCase());
             for (const k of candidates) {
                 if (map[k]) return map[k];
             }
         }
 
-        if (raw.includes(':\\') || raw.includes('://')) return raw;
+        if (raw.startsWith('data:') || raw.includes(':\\') || raw.includes('://')) return raw;
         if (raw.includes('assets/images/')) return raw;
         return 'assets/images/' + raw;
     }
@@ -1651,6 +1777,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const result = recipe ? recipe.result : recipeOrResult;
         if (!result) return;
 
+        const amountToCollect = recipe && Number.isFinite(Number(recipe.resultAmount))
+            ? Math.max(1, Math.floor(Number(recipe.resultAmount)))
+            : 1;
+
+        const bestResultImage = result.craftedImage || result.image;
+
         // Set the result image in the chamber
         const resultChamber = document.getElementById('result-chamber');
         resultChamber.innerHTML = '';
@@ -1659,7 +1791,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (resultModal) {
             const recipeId = recipe && recipe.id ? recipe.id : '';
             if (recipeId) resultModal.dataset.recipeId = recipeId;
-            resultModal.dataset.collectAmount = '1';
+            resultModal.dataset.collectAmount = String(amountToCollect);
             try {
                 const used = pendingCraft && pendingCraft.recipeId === recipeId ? pendingCraft.usedIngredientIds : [];
                 resultModal.dataset.usedIngredients = JSON.stringify(Array.isArray(used) ? used : []);
@@ -1667,10 +1799,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 resultModal.dataset.usedIngredients = '[]';
             }
         }
+
+        // Update Collect button label to reflect yield
+        if (collectButton) {
+            collectButton.textContent = amountToCollect > 1 ? `Collect x${amountToCollect}` : 'Collect';
+        }
         
         const img = document.createElement('img');
         img.className = 'result-chamber-image';
-        img.src = normalizeImagePath(result.image);
+        img.src = normalizeImagePath(bestResultImage);
         img.alt = result.name;
         img.onerror = function() {
             console.error(`Failed to load result image: ${img.src}`);
@@ -1682,7 +1819,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Fill in the result modal
         const resultImg = document.getElementById('result-image');
-        resultImg.src = normalizeImagePath(result.image);
+        resultImg.src = normalizeImagePath(bestResultImage);
         resultImg.onerror = function() {
             console.error(`Failed to load modal result image: ${resultImg.src}`);
             this.onerror = null;
@@ -1692,6 +1829,14 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('result-name').textContent = result.name;
         document.getElementById('result-description').textContent = result.description;
         document.getElementById('result-effects').textContent = result.effects;
+
+        // Optional per-item name color (used by prank/giggly variants)
+        const resultNameEl = document.getElementById('result-name');
+        if (resultNameEl) {
+            const cats = Array.isArray(result.category) ? result.category : [];
+            const wantsPink = cats.includes('giggly');
+            resultNameEl.style.color = (result.nameColor || (wantsPink ? '#ff69b4' : ''));
+        }
         
         // Show crafted item count if we've made this before
         const countElement = document.getElementById('crafted-count');
@@ -1840,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         recipes.forEach(recipe => {
             // Only show recipes that have been discovered
-            if (discoveredRecipes[recipe.id]) {
+            if (compendiumPeekActive || discoveredRecipes[recipe.id]) {
                 recipesAdded++;
                 const recipeElement = document.createElement('div');
                 recipeElement.className = 'recipe-item';
@@ -1863,6 +2008,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 name.textContent = recipe.result.name;
                 name.style.fontSize = '0.9rem';
                 name.style.margin = '8px 0';
+                try {
+                    const cats = (recipe && recipe.result && Array.isArray(recipe.result.category)) ? recipe.result.category : [];
+                    if (cats.includes('giggly')) {
+                        name.style.color = '#ff69b4';
+                    }
+                } catch (_) {}
                 recipeElement.appendChild(name);
                 
                 // Add recipe description - keep it very short
@@ -2182,24 +2333,19 @@ document.addEventListener('DOMContentLoaded', function() {
         // Debug log
         console.log('Updating crafted items display');
         console.log('Player inventory:', playerInventory);
-        console.log('Crafted inventory:', craftedInventory);
+        console.log('Crafted inventory (legacy):', craftedInventory);
         console.log('Player crafted items:', playerCraftedItems);
         
         // Check all recipes, including Lovely Vanilla Ice Cream
         let craftedCount = 0;
         
-        // We need to check both playerInventory and craftedInventory
+        // Crafted availability lives in playerInventory.
         recipes.forEach(recipe => {
             if (!recipe || !recipe.id) return;
-            
-            // Check for this recipe in both inventories
-            let count = 0;
-            if (playerInventory && playerInventory[recipe.id]) {
-                count += playerInventory[recipe.id];
-            }
-            if (craftedInventory && craftedInventory[recipe.id]) {
-                count += craftedInventory[recipe.id];
-            }
+
+            const count = (playerInventory && typeof playerInventory[recipe.id] === 'number')
+                ? playerInventory[recipe.id]
+                : 0;
             
             // Create crafted item element if count > 0
             if (count > 0) {
@@ -2247,13 +2393,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 img.onerror = function() {
                     console.warn(`Failed to load crafted item image: ${img.src}`);
                     this.onerror = null;
-                    
-                    // Try with assets/images/ prefix if it's missing
-                    if (!img.src.includes('assets/images/')) {
-                        img.src = 'assets/images/' + imagePath;
-                    } else {
-                        this.src = 'assets/images/placeholder.webp';
-                    }
+
+                    // Fallback order: try recipe.result.image (if different), then placeholder.
+                    const fallback = (recipe.result && recipe.result.image && recipe.result.image !== imagePath)
+                        ? recipe.result.image
+                        : 'assets/images/placeholder.webp';
+                    this.src = normalizeImagePath(fallback);
                 };
                 
                 itemElement.appendChild(img);
@@ -2285,8 +2430,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function getCraftedAvailableCount(recipeId) {
         const a = (playerInventory && typeof playerInventory[recipeId] === 'number') ? playerInventory[recipeId] : 0;
-        const b = (craftedInventory && typeof craftedInventory[recipeId] === 'number') ? craftedInventory[recipeId] : 0;
-        return (a + b) | 0;
+        return (a | 0);
     }
 
     function openUseCraftedItemModal(recipeId) {
@@ -2301,12 +2445,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Populate modal
         useCraftedModal.dataset.recipeId = recipeId;
-        useCraftedImg.src = normalizeImagePath(recipe.result.image || 'assets/images/placeholder.webp');
+        useCraftedImg.src = normalizeImagePath((recipe.result && (recipe.result.craftedImage || recipe.result.image)) || 'assets/images/placeholder.webp');
         useCraftedImg.onerror = function () {
             this.onerror = null;
             this.src = 'assets/images/placeholder.webp';
         };
         useCraftedName.textContent = recipe.result.name || recipe.id;
+        if (useCraftedName) {
+            const cats = Array.isArray(recipe.result.category) ? recipe.result.category : [];
+            const wantsPink = cats.includes('giggly');
+            useCraftedName.style.color = (recipe.result.nameColor || (wantsPink ? '#ff69b4' : ''));
+        }
         useCraftedDesc.textContent = recipe.result.description || '';
         useCraftedAvail.textContent = String(available);
         useCraftedAmount.min = '1';
@@ -2333,24 +2482,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (qty > available) qty = available;
 
-        // Consume from craftedInventory first, then playerInventory
-        let remaining = qty;
-        const craftedHave = (craftedInventory && craftedInventory[recipeId]) ? craftedInventory[recipeId] : 0;
-        const takeFromCrafted = Math.min(remaining, craftedHave);
-        if (takeFromCrafted > 0) {
-            craftedInventory[recipeId] = craftedHave - takeFromCrafted;
-            if (craftedInventory[recipeId] <= 0) delete craftedInventory[recipeId];
-            remaining -= takeFromCrafted;
-        }
-
-        if (remaining > 0) {
-            const invHave = (playerInventory && playerInventory[recipeId]) ? playerInventory[recipeId] : 0;
-            const takeFromInv = Math.min(remaining, invHave);
-            if (takeFromInv > 0) {
-                playerInventory[recipeId] = invHave - takeFromInv;
-                if (playerInventory[recipeId] <= 0) delete playerInventory[recipeId];
-                remaining -= takeFromInv;
-            }
+        // Consume from playerInventory (single source of truth)
+        const invHave = (playerInventory && playerInventory[recipeId]) ? playerInventory[recipeId] : 0;
+        const takeFromInv = Math.min(qty, invHave);
+        if (takeFromInv > 0) {
+            playerInventory[recipeId] = invHave - takeFromInv;
+            if (playerInventory[recipeId] <= 0) delete playerInventory[recipeId];
         }
 
         // Adjust playerCraftedItems count for display consistency
@@ -2361,7 +2498,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Persist
-        localStorage.setItem('craftedInventory', JSON.stringify(craftedInventory));
+        localStorage.setItem('craftedInventory', JSON.stringify({}));
         localStorage.setItem('playerInventory', JSON.stringify(playerInventory));
         localStorage.setItem('playerCraftedItems', JSON.stringify(playerCraftedItems));
 
@@ -2478,7 +2615,12 @@ document.addEventListener('DOMContentLoaded', function() {
         name.textContent = item.name;
         name.style.margin = '0';
         name.style.fontSize = '18px';
-        name.style.color = item.category?.includes('legendary') ? '#ffd700' : '#ffffff';
+        {
+            const categoryList = Array.isArray(item.category) ? item.category : (item.category ? [item.category] : []);
+            const isGiggly = categoryList.includes('giggly');
+            const isLegendary = categoryList.includes('legendary');
+            name.style.color = isGiggly ? '#ff69b4' : (isLegendary ? '#ffd700' : '#ffffff');
+        }
         
         header.appendChild(img);
         header.appendChild(name);
@@ -2961,4 +3103,351 @@ document.addEventListener('DOMContentLoaded', function() {
     if (expeditionBtn) {
         expeditionBtn.addEventListener('click', openExpeditionModal);
     }
+
+    // --- Layout Tuner (overlay + brew button positioning) ---
+    (function initLayoutTuner() {
+        const tunerEl = document.getElementById('layout-tuner');
+        if (!tunerEl) return;
+
+        const overlayYInput = document.getElementById('layout-overlay-y');
+        const brewYInput = document.getElementById('layout-brew-y');
+        const overlayScaleInput = document.getElementById('layout-overlay-scale');
+        const brewScaleInput = document.getElementById('layout-brew-scale');
+        const overlayYValue = document.getElementById('layout-overlay-y-value');
+        const brewYValue = document.getElementById('layout-brew-y-value');
+        const overlayScaleValue = document.getElementById('layout-overlay-scale-value');
+        const brewScaleValue = document.getElementById('layout-brew-scale-value');
+
+        const targetSelect = document.getElementById('layout-target');
+        const targetLabel = document.getElementById('layout-target-label');
+        const targetXInput = document.getElementById('layout-target-x');
+        const targetYInput = document.getElementById('layout-target-y');
+        const targetXValue = document.getElementById('layout-target-x-value');
+        const targetYValue = document.getElementById('layout-target-y-value');
+
+        const outputEl = document.getElementById('layout-css-output');
+        const copyBtn = document.getElementById('layout-copy-css');
+        const resetBtn = document.getElementById('layout-reset');
+        const closeBtn = document.getElementById('layout-tuner-close');
+
+        const root = document.documentElement;
+        const slotsContainer = document.querySelector('.slots-container');
+        const overlayEl = document.querySelector('.slots-container .alchemy-station-overlay');
+        const brewContainer = document.querySelector('.slots-container .brew-button-container');
+
+        const STORAGE_KEY = 'layoutTunerOffsetsV4';
+
+        const DEFAULTS = {
+            '--alchemy-brew-scale': 78,
+            '--alchemy-brew-x': 0,
+            '--alchemy-brew-y': -20,
+            '--alchemy-channels-x': 0,
+            '--alchemy-channels-y': -80,
+            '--alchemy-overlay-scale': 109,
+            '--alchemy-overlay-x': 0,
+            '--alchemy-overlay-y': -3,
+            '--alchemy-result-x': 0,
+            '--alchemy-result-y': -1.5,
+            '--alchemy-slot-a-x': 11.5,
+            '--alchemy-slot-a-y': -16.5,
+            '--alchemy-slot-b-x': -4.5,
+            '--alchemy-slot-b-y': -12,
+            '--alchemy-slot-c-x': 4.5,
+            '--alchemy-slot-c-y': -12,
+            '--alchemy-slot-d-x': -11.5,
+            '--alchemy-slot-d-y': -16.5,
+            '--alchemy-slot-e-x': -3.5,
+            '--alchemy-slot-e-y': -20
+        };
+
+        const TARGETS = {
+            overlay: { label: 'Overlay', xVar: '--alchemy-overlay-x', yVar: '--alchemy-overlay-y' },
+            brew: { label: 'Craft Button', xVar: '--alchemy-brew-x', yVar: '--alchemy-brew-y' },
+            'slot-a': { label: 'Slot A', xVar: '--alchemy-slot-a-x', yVar: '--alchemy-slot-a-y' },
+            'slot-b': { label: 'Slot B', xVar: '--alchemy-slot-b-x', yVar: '--alchemy-slot-b-y' },
+            'slot-c': { label: 'Slot C', xVar: '--alchemy-slot-c-x', yVar: '--alchemy-slot-c-y' },
+            'slot-d': { label: 'Slot D', xVar: '--alchemy-slot-d-x', yVar: '--alchemy-slot-d-y' },
+            'slot-e': { label: 'Slot E', xVar: '--alchemy-slot-e-x', yVar: '--alchemy-slot-e-y' },
+            result: { label: 'Result Chamber', xVar: '--alchemy-result-x', yVar: '--alchemy-result-y' },
+            channels: { label: 'Channels (all)', xVar: '--alchemy-channels-x', yVar: '--alchemy-channels-y' }
+        };
+
+        const VAR_LIMITS = {
+            position: { min: -140, max: 140, step: 0.5 },
+            size: { min: 50, max: 150, step: 1 }
+        };
+
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+        const roundTo = (value, step) => Math.round(value / step) * step;
+
+        function getVarNumber(name, fallback) {
+            const raw = getComputedStyle(root).getPropertyValue(name).trim();
+            const parsed = Number(raw);
+            return Number.isFinite(parsed) ? parsed : fallback;
+        }
+
+        function setVarNumber(name, value) {
+            root.style.setProperty(name, String(value));
+        }
+
+        function readStored() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return parsed;
+            } catch {
+                return null;
+            }
+        }
+
+        function writeStored(values) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+            } catch {
+                // ignore
+            }
+        }
+
+        function formatOutput(allVars) {
+            const keys = Object.keys(allVars).sort();
+            const lines = ['/* Paste into assets/css/style.css */', ':root {'];
+            for (const k of keys) {
+                lines.push(`  ${k}: ${allVars[k]};`);
+            }
+            lines.push('}', '', '/* Tip: you can delete localStorage key "layoutTunerOffsetsV4" after baking these in. */');
+            return lines.join('\n');
+        }
+
+        function snapshotAllVars() {
+            const allVars = {
+                ...DEFAULTS,
+                '--alchemy-overlay-scale': getVarNumber('--alchemy-overlay-scale', DEFAULTS['--alchemy-overlay-scale']),
+                '--alchemy-brew-scale': getVarNumber('--alchemy-brew-scale', DEFAULTS['--alchemy-brew-scale'])
+            };
+
+            for (const k of Object.keys(DEFAULTS)) {
+                allVars[k] = getVarNumber(k, DEFAULTS[k]);
+            }
+            return allVars;
+        }
+
+        function persistSnapshot() {
+            const allVars = snapshotAllVars();
+            writeStored({ vars: allVars });
+        }
+
+        function applyAllVars(allVars) {
+            for (const [k, v] of Object.entries(allVars)) {
+                if (typeof v === 'number' && Number.isFinite(v)) {
+                    setVarNumber(k, v);
+                }
+            }
+        }
+
+        function setTargetUI(targetKey) {
+            const target = TARGETS[targetKey] || TARGETS.overlay;
+            if (targetLabel) targetLabel.textContent = target.label;
+
+            const x = getVarNumber(target.xVar, DEFAULTS[target.xVar] ?? 0);
+            const y = getVarNumber(target.yVar, DEFAULTS[target.yVar] ?? 0);
+
+            if (targetXInput) targetXInput.value = String(x);
+            if (targetYInput) targetYInput.value = String(y);
+            if (targetXValue) targetXValue.textContent = String(x);
+            if (targetYValue) targetYValue.textContent = String(y);
+        }
+
+        function syncUIFromVars() {
+            const overlayY = getVarNumber('--alchemy-overlay-y', DEFAULTS['--alchemy-overlay-y']);
+            const brewY = getVarNumber('--alchemy-brew-y', DEFAULTS['--alchemy-brew-y']);
+            const overlayScale = getVarNumber('--alchemy-overlay-scale', DEFAULTS['--alchemy-overlay-scale']);
+            const brewScale = getVarNumber('--alchemy-brew-scale', DEFAULTS['--alchemy-brew-scale']);
+
+            if (overlayYInput) overlayYInput.value = String(overlayY);
+            if (brewYInput) brewYInput.value = String(brewY);
+            if (overlayScaleInput) overlayScaleInput.value = String(overlayScale);
+            if (brewScaleInput) brewScaleInput.value = String(brewScale);
+            if (overlayYValue) overlayYValue.textContent = String(overlayY);
+            if (brewYValue) brewYValue.textContent = String(brewY);
+            if (overlayScaleValue) overlayScaleValue.textContent = String(overlayScale);
+            if (brewScaleValue) brewScaleValue.textContent = String(brewScale);
+
+            if (outputEl) outputEl.value = formatOutput(snapshotAllVars());
+
+            if (targetSelect) {
+                setTargetUI(targetSelect.value || 'overlay');
+            }
+        }
+
+        function applyFromUI() {
+            const overlayY = overlayYInput ? Number(overlayYInput.value) : getVarNumber('--alchemy-overlay-y', DEFAULTS['--alchemy-overlay-y']);
+            const brewY = brewYInput ? Number(brewYInput.value) : getVarNumber('--alchemy-brew-y', DEFAULTS['--alchemy-brew-y']);
+            const overlayScale = overlayScaleInput ? Number(overlayScaleInput.value) : getVarNumber('--alchemy-overlay-scale', DEFAULTS['--alchemy-overlay-scale']);
+            const brewScale = brewScaleInput ? Number(brewScaleInput.value) : getVarNumber('--alchemy-brew-scale', DEFAULTS['--alchemy-brew-scale']);
+
+            const cleanOverlayY = clamp(roundTo(overlayY, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+            const cleanBrewY = clamp(roundTo(brewY, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+            const cleanOverlayScale = clamp(roundTo(overlayScale, 1), VAR_LIMITS.size.min, VAR_LIMITS.size.max);
+            const cleanBrewScale = clamp(roundTo(brewScale, 1), VAR_LIMITS.size.min, VAR_LIMITS.size.max);
+
+            setVarNumber('--alchemy-overlay-y', cleanOverlayY);
+            setVarNumber('--alchemy-brew-y', cleanBrewY);
+            setVarNumber('--alchemy-overlay-scale', cleanOverlayScale);
+            setVarNumber('--alchemy-brew-scale', cleanBrewScale);
+
+            persistSnapshot();
+            syncUIFromVars();
+        }
+
+        function setOpen(isOpen) {
+            tunerEl.classList.toggle('is-open', isOpen);
+            tunerEl.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            document.body.classList.toggle('layout-tuner-active', isOpen);
+            if (isOpen) {
+                const stored = readStored();
+                if (stored && stored.vars && typeof stored.vars === 'object') {
+                    applyAllVars(stored.vars);
+                }
+                syncUIFromVars();
+            }
+        }
+        syncUIFromVars();
+
+        // Wire events
+        overlayYInput?.addEventListener('input', applyFromUI);
+        brewYInput?.addEventListener('input', applyFromUI);
+        overlayScaleInput?.addEventListener('input', applyFromUI);
+        brewScaleInput?.addEventListener('input', applyFromUI);
+
+        targetSelect?.addEventListener('change', () => {
+            setTargetUI(targetSelect.value);
+        });
+
+        function applyTargetXY() {
+            if (!targetSelect) return;
+            const t = TARGETS[targetSelect.value] || TARGETS.overlay;
+
+            const x = targetXInput ? Number(targetXInput.value) : getVarNumber(t.xVar, DEFAULTS[t.xVar] ?? 0);
+            const y = targetYInput ? Number(targetYInput.value) : getVarNumber(t.yVar, DEFAULTS[t.yVar] ?? 0);
+            const cleanX = clamp(roundTo(x, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+            const cleanY = clamp(roundTo(y, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+
+            setVarNumber(t.xVar, cleanX);
+            setVarNumber(t.yVar, cleanY);
+            persistSnapshot();
+
+            // Keep the quick sliders in sync when target is overlay/brew
+            if (t.yVar === '--alchemy-overlay-y' && overlayYInput) overlayYInput.value = String(cleanY);
+            if (t.yVar === '--alchemy-brew-y' && brewYInput) brewYInput.value = String(cleanY);
+
+            syncUIFromVars();
+        }
+
+        targetXInput?.addEventListener('input', applyTargetXY);
+        targetYInput?.addEventListener('input', applyTargetXY);
+
+        closeBtn?.addEventListener('click', () => setOpen(false));
+
+        resetBtn?.addEventListener('click', () => {
+            applyAllVars({
+                ...DEFAULTS,
+                '--alchemy-overlay-scale': DEFAULTS['--alchemy-overlay-scale'],
+                '--alchemy-brew-scale': DEFAULTS['--alchemy-brew-scale']
+            });
+            persistSnapshot();
+            syncUIFromVars();
+        });
+
+        copyBtn?.addEventListener('click', async () => {
+            const text = outputEl ? outputEl.value : '';
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => (copyBtn.textContent = 'Copy CSS'), 900);
+            } catch {
+                // Fallback: select text so user can Ctrl+C
+                outputEl?.focus();
+                outputEl?.select();
+            }
+        });
+
+        // Toggle with Ctrl+Alt+L
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.altKey && (e.key === 'l' || e.key === 'L')) {
+                e.preventDefault();
+                const nowOpen = !tunerEl.classList.contains('is-open');
+                setOpen(nowOpen);
+            }
+        });
+
+        // Dragging support (when tuner is open)
+        function attachDrag(targetEl, xVar, yVar) {
+            if (!targetEl) return;
+
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let startValueX = 0;
+            let startValueY = 0;
+            let basisWidth = 1;
+            let basisHeight = 1;
+
+            const onPointerMove = (ev) => {
+                if (!isDragging) return;
+                const dx = ev.clientX - startX;
+                const dy = ev.clientY - startY;
+                const deltaPercentX = (dx / basisWidth) * 100;
+                const deltaPercentY = (dy / basisHeight) * 100;
+
+                const nextX = clamp(roundTo(startValueX + deltaPercentX, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+                const nextY = clamp(roundTo(startValueY + deltaPercentY, VAR_LIMITS.position.step), VAR_LIMITS.position.min, VAR_LIMITS.position.max);
+
+                setVarNumber(xVar, nextX);
+                setVarNumber(yVar, nextY);
+
+                // Keep quick sliders in sync
+                if (yVar === '--alchemy-overlay-y' && overlayYInput) overlayYInput.value = String(nextY);
+                if (yVar === '--alchemy-brew-y' && brewYInput) brewYInput.value = String(nextY);
+
+                persistSnapshot();
+                syncUIFromVars();
+            };
+
+            const onPointerUp = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+            };
+
+            targetEl.addEventListener('pointerdown', (ev) => {
+                if (!tunerEl.classList.contains('is-open')) return;
+                if (!slotsContainer) return;
+
+                ev.preventDefault();
+                isDragging = true;
+                startX = ev.clientX;
+                startY = ev.clientY;
+                startValueX = getVarNumber(xVar, DEFAULTS[xVar] ?? 0);
+                startValueY = getVarNumber(yVar, DEFAULTS[yVar] ?? 0);
+
+                const rect = targetEl.getBoundingClientRect();
+                basisWidth = Math.max(1, rect?.width || slotsContainer.getBoundingClientRect().width || 1);
+                basisHeight = Math.max(1, rect?.height || slotsContainer.getBoundingClientRect().height || 1);
+
+                window.addEventListener('pointermove', onPointerMove);
+                window.addEventListener('pointerup', onPointerUp);
+            });
+        }
+
+        // Set initial target UI
+        if (targetSelect && !targetSelect.value) targetSelect.value = 'overlay';
+        if (targetSelect) setTargetUI(targetSelect.value || 'overlay');
+
+        attachDrag(overlayEl, '--alchemy-overlay-x', '--alchemy-overlay-y');
+        attachDrag(brewContainer, '--alchemy-brew-x', '--alchemy-brew-y');
+    })();
 });

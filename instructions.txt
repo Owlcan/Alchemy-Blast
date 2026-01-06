@@ -1,0 +1,49 @@
+"H:\repos\Crafting Tools\assets\images\magic stroopwafel.webp"
+"H:\repos\Crafting Tools\assets\images\greensea cacao.webp"
+"H:\repos\Crafting Tools\assets\images\eldritch chocochipper.webp"
+"H:\repos\Crafting Tools\assets\images\eldritch cacao.webp"
+"H:\repos\Crafting Tools\assets\images\doublechoco chocochipper1.webp"
+"H:\repos\Crafting Tools\assets\images\doublechoco chocochipper.webp"
+"H:\repos\Crafting Tools\assets\images\cookies and cream pie.webp"
+"H:\repos\Crafting Tools\assets\images\chocochipper.webp"
+"H:\repos\Crafting Tools\assets\images\caramel.webp"
+"H:\repos\Crafting Tools\assets\images\white cake_birefnet.webp"
+"H:\repos\Crafting Tools\assets\images\vanilla frosting.webp"
+"H:\repos\Crafting Tools\assets\images\sugar cookie.webp"
+"H:\repos\Crafting Tools\assets\images\simple waffle cookie.webp"
+"H:\repos\Crafting Tools\assets\images\simple tea.webp"
+"H:\repos\Crafting Tools\assets\images\simple biscuit.webp"
+"H:\repos\Crafting Tools\assets\images\magicookie1.webp"
+"H:\repos\Crafting Tools\assets\images\magicookie.webp"
+"H:\repos\Crafting Tools\assets\images\magicaramel.webp"
+
+
+
+ simple waffle cookie (food-- a waffle cookie sandwiching a layer of caramel, restores 1d4hp when eaten during a short rest, or 1d6 if consumed with simple tea or another warm drink. each crafting produces 6 simple waffle cookies) : sugar, flour, egg, caramel
+ 
+ sugar cookie (food-- the simplest of cookies, and a simple pleasure, restores 1d4 hp if consumed during a short rest. Consumption of more than 2 cookies requires the user to make a Continence check at the end of the short rest. each crafting produces 6 sugar cookies): sugar, flour, egg, water 
+
+ vanilla frosting (the standard in frosting, and hard to mess up whether in the kitchen or in the lab- and darn tasty, too!): butter, sugar, cream 
+ 
+ white cake (food-- while it can certainly be said that it's plain, its never dull- it's cake! Restores 1d6 hp per slice when consumed during a short rest. But if a user consumes more than 2 servings in a short rest, they must make a Continence Check at the conclusion of that short rest. One craft produces 6 servings) : vanilla frosting, egg, flour, cream 
+ 
+ caramel (food, ingredient-- topping, treat, and all-around excellent ingredient, it has a place in many recipes, including some you wouldn't expect!): butter, sugar
+ 
+ magicaramel (food, ingredient-- it's caramel, but magic... so it's better...): magibutter, sugar OR turbonado sugar, butter
+ 
+ chocochipper (food-- Classic and traditional- but by no means boring! Who can shame a perfect chocolate chip cookie?!  Restores 1d4 hp if consumed during a short rest, but consuming more than 3 in a short rest requires the user to roll a Continence Check at the conclusion of that short rest due to overconsumption.): greensea cacao, flour, egg, sugar
+ 
+ eldritch cacao (ingredient, rare, found deep in the darkest spaces of the Greensea Jungle, these rare and mystical cacao pods have veritably 'seen some stuff' and imbue foods with that bittersweet complement to sweetness and savouriness other herbs and spices fail to deliver. Known to upset the tummy when overeaten, however.)
+ 
+ eldritch chocochipper (food- a rare and delicious subtype of the definitive regent of regal cookies, this double-chocolate chip cookie isn't just extra dark, its extra magical. When consumed during a short rest, users restore 1d6hp and recover either a spell slot or the use of a limited power such as channel divinity, a luck point, or a charge on a magic item worn while they consume the cookie. Consumption of more than one cookie does not grant additional restoration of skills or spell slots. At the end of the short rest, the user must roll a Continence Check.): turbonado sugar, eldritch cacao, flour, lunar dodo egg
+cookies and cream pie (a favorite for some, and a sometimes-treat for others, but undeniably delicious and rich. Don't treat it like its "one cookie" if you value your tummy! Restores 1d8hp when consumed during a short rest. Consumption of more than 1 slice requires the user to make a Continence check at the end of the short rest. Makes 4 slices per craft.): greensea cacao, cream, flour, vanilla frosting 
+ 
+ greensea cacao (ingredient-- found in the temperate jungles surrounding the Scholia, these pods contain a highly sought-after ingredient in the most coveted of candies: chocolate! while the nibs require some sort of processing to use, the entire cacao pod is usable in some fashion- and most of it is edible!) 
+ 
+ magic stroopwafel (food-- two magically infused and buttery waffle cookies sandwich a sumptuous and generous layer of caramel, restores 1d6hp when eaten during a short rest, or 1d12 if consumed with simple tea or another warm drink. This effect will only apply to the first magic stroopwafel eaten per short rest. Each crafting produces 4 magic stroopwafels) : turbonado sugar, flour, egg, magicaramel
+ 
+ magicookie  (food-- the simplest of cookies- redefined with a touch of the arcane! These potent pretties restores 1d8 hp if consumed during a short rest. Consumption of more than 1 cookies requires the user to make a Continence check at the end of the short rest. each crafting produces 4 sugar cookies): turbonado sugar, flour, egg, cream 
+ 
+ simple biscuit (food, ingredient-- it ain't much, but it's a decent treat and they keep for a long time if you bake em till they're extra crisp! restores 1d2hp when consumed during a short rest. Consuming more than 4 biscuits during a short rest requires the user to make a Continence Check at the end of that short rest. Each craft creates 10 biscuits.): sugar, vanilla, flour, water 
+ 
+ simple tea (food-- the beverage of big-kids and adults the world over- and when sweetened its the drink of basically everyone. restores 2HP when consumed during a short rest, consumption of more than one serving during a short rest requires a Continence Check at the end of that short rest. Each crafting creates 3 servings.): simple-herb and water

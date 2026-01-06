@@ -28,6 +28,7 @@
             <div class="crafting-station">
                 <!-- Ingredient slots -->
                 <div class="slots-container">
+                    <img class="alchemy-station-overlay" src="assets/images/alchemyexploreroverlay.webp" alt="" aria-hidden="true">
                     <div id="slot-a" class="ingredient-slot" data-position="a"></div>
                     <div id="channel-a-b" class="channel horizontal"></div>
                     <div id="slot-b" class="ingredient-slot" data-position="b"></div>
@@ -198,6 +199,84 @@
         <!-- <script src="assets/js/debug.js"></script> -->
         <!-- <script src="document.js"></script> -->
     </div>
+
+    <!-- Layout Tuner (Ctrl+Alt+L to toggle) -->
+    <div id="layout-tuner" class="layout-tuner" aria-hidden="true">
+        <div class="layout-tuner__header">
+            <strong>Layout Tuner</strong>
+            <button id="layout-tuner-close" class="layout-tuner__close" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="layout-tuner__row">
+            <label for="layout-overlay-y">
+                <span>Overlay Y (%)</span>
+                <span id="layout-overlay-y-value">0</span>
+            </label>
+            <input id="layout-overlay-y" type="range" min="-140" max="140" step="0.5" value="0" />
+        </div>
+        <div class="layout-tuner__row">
+            <label for="layout-brew-y">
+                <span>Craft Button Y (%)</span>
+                <span id="layout-brew-y-value">0</span>
+            </label>
+            <input id="layout-brew-y" type="range" min="-140" max="140" step="0.5" value="0" />
+        </div>
+        <div class="layout-tuner__row">
+            <label for="layout-overlay-scale">
+                <span>Overlay Size (%)</span>
+                <span id="layout-overlay-scale-value">100</span>
+            </label>
+            <input id="layout-overlay-scale" type="range" min="50" max="150" step="1" value="100" />
+        </div>
+        <div class="layout-tuner__row">
+            <label for="layout-brew-scale">
+                <span>Craft Button Size (%)</span>
+                <span id="layout-brew-scale-value">90</span>
+            </label>
+            <input id="layout-brew-scale" type="range" min="50" max="150" step="1" value="90" />
+        </div>
+
+        <div class="layout-tuner__row">
+            <label for="layout-target">
+                <span>Position Target</span>
+                <span id="layout-target-label">Overlay</span>
+            </label>
+            <select id="layout-target">
+                <option value="overlay">Overlay</option>
+                <option value="brew">Craft Button (container)</option>
+                <option value="slot-a">Slot A</option>
+                <option value="slot-b">Slot B</option>
+                <option value="slot-c">Slot C</option>
+                <option value="slot-d">Slot D</option>
+                <option value="slot-e">Slot E</option>
+                <option value="result">Result Chamber</option>
+                <option value="channels">Channels (all)</option>
+            </select>
+        </div>
+
+        <div class="layout-tuner__row">
+            <label for="layout-target-x">
+                <span>Target X (%)</span>
+                <span id="layout-target-x-value">0</span>
+            </label>
+            <input id="layout-target-x" type="range" min="-140" max="140" step="0.5" value="0" />
+        </div>
+
+        <div class="layout-tuner__row">
+            <label for="layout-target-y">
+                <span>Target Y (%)</span>
+                <span id="layout-target-y-value">0</span>
+            </label>
+            <input id="layout-target-y" type="range" min="-140" max="140" step="0.5" value="0" />
+        </div>
+        <div class="layout-tuner__buttons">
+            <button id="layout-copy-css" type="button">Copy CSS</button>
+            <button id="layout-reset" type="button">Reset</button>
+        </div>
+        <div class="layout-tuner__hint">
+            Tip: open this panel, then drag the overlay or Craft button to fine-tune. Use “Copy CSS” when it’s perfect.
+        </div>
+        <textarea id="layout-css-output" class="layout-tuner__output" readonly></textarea>
+    </div>
     
     <!-- Audio elements -->
     <audio id="legendary-success-sound" src="assets/sounds/legendarysuccess.wav" preload="auto"></audio>
@@ -328,6 +407,21 @@
             max-width: 1700px;
             margin: 0 auto;
             padding: var(--slots-pad);
+            padding-top: calc(var(--slots-pad) + 10%);
+            position: relative;
+        }
+
+        .alchemy-station-overlay {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
+            z-index: 5;
         }
 
         .brew-button-container {
@@ -368,6 +462,11 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
+            transform: translateY(5%);
+        }
+
+        #slot-e {
+            transform: translateX(-10%);
         }
 
         #result-chamber img {
